@@ -1,6 +1,6 @@
 # 🎤 UbonKaraoke Pro (อุบลคาราโอเกะ โปร)
 
-เว็บแอปพลิเคชันคาราโอเกะแบบไฟล์เดียว (`index.html`) ทำงานฝั่งเบราว์เซอร์ 100% พัฒนาด้วย HTML5, Tailwind CSS, Font Awesome และ Web Audio API สามารถนำไปอัปโหลดขึ้น GitHub และเปิดใช้งานเป็นเว็บไซต์ได้ทันทีผ่าน **GitHub Pages** โดยไม่ต้องมีเซิร์ฟเวอร์หลังบ้าน
+เว็บแอปพลิเคชันคาราโอเกะทำงานฝั่งเบราว์เซอร์ 100% พัฒนาด้วย HTML5, Tailwind CSS, Font Awesome, Web Audio API และรองรับ PWA สามารถนำไปอัปโหลดขึ้น GitHub และเปิดใช้งานเป็นเว็บไซต์ได้ทันทีผ่าน **GitHub Pages** โดยไม่ต้องมีเซิร์ฟเวอร์หลังบ้าน
 
 > **Live Demo:** `https://<username>.github.io/<repo-name>/` *(อัปเดตลิงก์หลังจากเปิดใช้งาน GitHub Pages)*  
 > *(สามารถเพิ่มภาพหน้าจอหรือ GIF ตัวอย่างการใช้งานในส่วนนี้ได้ในภายหลัง)*
@@ -24,21 +24,25 @@
 - **มิกเซอร์กลองแยกชิ้น (Ch10 Drum Kit)**: ปรับระดับเสียง กระเดื่อง (Kick), สแนร์ (Snare), ไฮแฮท (Hi-Hat) และฉาบ/ทอม (Cymbal)
 - **Master Graphic EQ 10 แบนด์** (`32Hz` – `16kHz`): พร้อมพรีเซ็ต *Flat*, *ลูกทุ่งเบสแน่น*, *ร็อค*, *เสียงร้องชัด* และบันทึก/รีเซ็ตการตั้งค่าลง `localStorage`
 
-### 4. คลังเพลง คิวเพลง นำเข้าไฟล์ & YouTube
-- **เพลงตัวอย่างในตัว 6 เพลง 6 แนว** พร้อมช่องค้นหา (ชื่อเพลง, ศิลปิน, รหัสเพลง) และแท็บกรองตามแนวเพลง
-- **จัดการคิวเพลง**: เพิ่มเข้าคิว, เลื่อนลำดับขึ้น, ลบทีละเพลง, ตัดเพลงซ้ำ และล้างคิว
-- **นำเข้าไฟล์จากเครื่อง**: รองรับไฟล์เสียง/วิดีโอ (`.mp3`, `.wav`, `.ogg`, `.m4a`, `.mp4`, `.webm`) รวมถึงนามสกุลคาราโอเกะ (`.mid`, `.midi`, `.ncn`, `.emk`, `.kar`, `.ubk`)
-- **ค้นหา & เล่น YouTube คาราโอเกะโดยตรง**: พิมพ์ชื่อเพลงหรือศิลปินเพื่อค้นหาจาก YouTube ได้ทันทีโดยไม่ต้องแนบลิงก์ (รองรับเติมคำว่า "คาราโอเกะ" อัตโนมัติ, ปุ่มค้นหาด่วนตามแนวเพลง, กดเล่นทันทีหรือเพิ่มเข้าคิว) พร้อมตัวเลือกใส่ YouTube Data API v3 Key ส่วนตัว และวางลิงก์/Video ID ได้เช่นเดิม
+### 4. คลังเพลง คิวเพลง เพลย์ลิสต์ นำเข้าไฟล์ & YouTube
+- **เพลงตัวอย่างในตัว 6 เพลง 6 แนว** พร้อมช่องค้นหา (ชื่อเพลง, ศิลปิน, รหัสเพลง), แท็บ **⭐ โปรด** และ **🕒 ประวัติการเล่น**
+- **จัดการคิวเพลงแบบมืออาชีพ**: เพิ่มเข้าคิว, **แทรกคิวบนสุด (`⚡`)**, **ลากสลับลำดับ (Drag & Drop)**, เลื่อนขึ้น, ลบทีละเพลง, ตัดเพลงซ้ำ และล้างคิว
+- **เพลย์ลิสต์ & สำรองข้อมูล JSON**: บันทึกคิวเป็นเพลย์ลิสต์ส่วนตัว และส่งออก/นำเข้าข้อมูล (เพลง YouTube, รายการโปรด, เพลย์ลิสต์, มิกเซอร์) เป็นไฟล์ `.json`
+- **นำเข้าไฟล์จากเครื่อง**: รองรับไฟล์เสียง/วิดีโอ (`.mp3`, `.wav`, `.ogg`, `.m4a`, `.mp4`, `.webm`) รวมถึงนามสกุลคาราโอเกะ (`.mid`, `.midi`, `.ncn`, `.emk`, `.kar`, `.ubk`) และเล่นจบแล้วต่อคิวอัตโนมัติ
+- **ค้นหา & เล่น YouTube คาราโอเกะในหน้าหลัก**: พิมพ์ชื่อเพลงในช่องค้นหาหลักหรือหน้าต่าง YouTube เพื่อค้นหาทันที พร้อมตัวเลือกเติมคำว่า `"คาราโอเกะ"` อัตโนมัติ, แทรกคิวบนสุด, บันทึกรายการโปรด, **เล่นจบแล้วต่อคิวอัตโนมัติ (YouTube IFrame API)** และตัวเลือกใส่ YouTube Data API v3 Key ส่วนตัว
 
-### 5. ไมโครโฟน Echo & บันทึกเสียงร้อง
-- **เปิดไมค์ร้องสด** ผ่าน Web Audio API พร้อมตัวปรับเอฟเฟกต์ Echo / Delay
+### 5. ไมโครโฟน Echo, ตัดเสียงร้อง & บันทึกเสียงร้อง
+- **เปิดไมค์ร้องสด** ผ่าน Web Audio API พร้อมตัวปรับเอฟเฟกต์ Echo / Delay และแถบปรับสมดุล **เสียงดนตรี / เสียงไมค์**
+- **ตัวตัดเสียงร้อง (`L - R`)**: ตัดเสียงร้องตรงกลางสำหรับไฟล์ MP3/MP4 ในเครื่อง (พร้อมเก็บย่านเบส)
 - **บันทึกเสียงร้อง**: อัดเสียงจากไมโครโฟนและดาวน์โหลดออกมาเป็นไฟล์ `.webm`
 
-### 6. เอฟเฟกต์ปาร์ตี้, จอที่ 2 & Karaoke Maker
+### 6. เอฟเฟกต์ปาร์ตี้, จอที่ 2, รีโมทมือถือจริง, คีย์ลัด & PWA
 - **เอฟเฟกต์เสียง & อีโมจิปาร์ตี้**: ปุ่มปรบมือ, แตรสามช่า, กลองรัว, โห่ร้องเชียร์, เสียงฮา, สุ่มคะแนนท้ายเพลง และยิงอีโมจิ/ข้อความเชียร์ลอยขึ้นจอ
-- **โหมดจอที่ 2 (TV / Projector)**: เปิดหน้าต่างแยกสำหรับจอแสดงผลที่ 2 พร้อมซิงก์เนื้อร้องและปาดสีแบบเรียลไทม์ผ่าน `BroadcastChannel`
-- **หน้าต่าง QR รีโมทจำลอง**: แสดงหน้าต่างสแกน QR พร้อมรีโมทจำลองสำหรับสั่งเพิ่มคิว เล่น/พัก ข้ามเพลง ส่งเมดเลย์ และส่งอีโมจิ
+- **โหมดจอที่ 2 (TV / Projector)**: เปิดหน้าต่างแยกสำหรับจอแสดงผลที่ 2 พร้อมซิงก์เนื้อร้อง วิดีโอ YouTube/MP4 อีโมจิ และเวลาแบบเรียลไทม์ผ่าน `postMessage` + `BroadcastChannel` พร้อมปุ่มปิด/เปิดเสียงจอ 2 และเต็มจอ
+- **รีโมทมือถือ QR ของจริง (PeerJS WebRTC)**: สแกน QR Code จากมือถือเพื่อค้นหา YouTube เข้าคิว, แทรกคิวบนสุด, เล่น/พัก/ข้ามเพลง และส่งอีโมจิข้ามเครื่องได้จริง (พร้อมโหมดรีโมทจำลองในหน้าต่าง)
+- **คีย์ลัดคีย์บอร์ด**: กด `/`, `Space`, `End`, `N`, `PgUp`/`PgDn`, `[`/`]`, `M`, `V`, `F`, `?`, `Esc`
 - **Karaoke Maker & สมุดเพลง**: สร้างเพลงคาราโอเกะเองโดยใส่คอร์ดในรูปแบบ `[C] เนื้อร้อง` บันทึกลงเบราว์เซอร์ และสั่งพิมพ์สมุดรายชื่อเพลงได้
+- **PWA พร้อมติดตั้ง**: รองรับการติดตั้งเป็นแอป (`manifest.json` + `sw.js`) บน PC และมือถือ
 
 ---
 
@@ -46,8 +50,14 @@
 
 ```text
 .
-├── index.html   # โค้ดหลักทั้งหมดของ UbonKaraoke Pro (HTML / CSS / JS)
-└── README.md    # เอกสารแนะนำการใช้งานโปรเจกต์
+├── .github/workflows/pages.yml  # GitHub Actions deploy ขึ้น GitHub Pages อัตโนมัติ
+├── .gitignore                   # รายการไฟล์ที่ยกเว้นใน Git
+├── LICENSE                      # สัญญาอนุญาต MIT License
+├── README.md                    # เอกสารแนะนำการใช้งานโปรเจกต์
+├── icon.svg                     # ไอคอนแอป / Favicon
+├── index.html                   # โค้ดหลักทั้งหมดของ UbonKaraoke Pro (HTML / CSS / JS)
+├── manifest.json                # ไฟล์ตั้งค่า PWA สำหรับติดตั้งเป็นแอป
+└── sw.js                        # Service Worker สำหรับ PWA
 ```
 
 ---
@@ -68,11 +78,10 @@ python -m http.server 8000
 จากนั้นเปิดเบราว์เซอร์ไปที่ `http://localhost:8000` (หรือพอร์ตที่แสดงในเทอร์มินัล) หรือใช้ส่วนขยาย **Live Server** ใน VS Code
 
 ### 2. Deploy ขึ้น GitHub Pages (ฟรี)
-1. สร้าง Repository ใหม่บน GitHub และอัปโหลดไฟล์ `index.html` กับ `README.md` ขึ้นไปที่ branch `main`
+1. สร้าง Repository ใหม่บน GitHub และ push ไฟล์ทั้งหมดในโปรเจกต์ขึ้นไปที่ branch `main`
 2. เข้าไปที่เมนู **Settings** → **Pages** ของ Repository
-3. ในหัวข้อ **Build and deployment** เลือก Source เป็น **Deploy from a branch**
-4. เลือก Branch เป็น **`main`** และโฟลเดอร์ **`/ (root)`** แล้วกด **Save**
-5. รอประมาณ 1–2 นาที เว็บไซต์จะพร้อมใช้งานที่ `https://<username>.github.io/<repo-name>/`
+3. ในหัวข้อ **Build and deployment** เลือก Source เป็น **GitHub Actions** (ใช้ workflow `.github/workflows/pages.yml` ที่มีอยู่แล้ว) หรือเลือก **Deploy from a branch** (`main` / `/ (root)`)
+4. รอประมาณ 1–2 นาที เว็บไซต์จะพร้อมใช้งานที่ `https://<username>.github.io/<repo-name>/`
 
 ---
 
@@ -82,7 +91,8 @@ python -m http.server 8000
 - **การจัดเก็บข้อมูล (`localStorage`)**: เพลงที่สร้างจาก Karaoke Maker และการตั้งค่ามิกเซอร์/EQ จะถูกบันทึกไว้ในเบราว์เซอร์ของแต่ละเครื่อง ไม่ได้ซิงก์ข้ามเครื่อง
 - **การค้นหาเพลง YouTube**: ระบบค้นหาฟรีอัตโนมัติอาศัยเซิร์ฟเวอร์ค้นหาสาธารณะ (Piped/Invidious) ซึ่งบางช่วงอาจช้าหรือไม่ตอบสนองได้ สามารถใส่ **YouTube Data API v3 Key** ส่วนตัวเพิ่มเติมในหน้าต่างค้นหาได้ (เก็บไว้เฉพาะใน `localStorage` ของเบราว์เซอร์)
 - **YouTube Embed**: วิดีโอบางรายการที่เจ้าของช่องปิดสิทธิ์การฝัง (Disable embedding) จะไม่สามารถเล่นภายในหน้าเว็บได้
-- **QR Code และรีโมทมือถือ**: ในเวอร์ชันปัจจุบัน QR Code เป็นภาพ matrix จำลอง และแผงรีโมททำงานแบบจำลอง/ซิงก์ภายในเบราว์เซอร์เครื่องเดียวกันผ่าน `BroadcastChannel`
+- **QR Code และรีโมทมือถือ (PeerJS WebRTC)**: การสแกน QR จากมือถือต้องเปิดเว็บผ่าน `https://` (เช่น GitHub Pages) หรือ Local Server ที่มือถือเข้าถึงได้ (ไม่สามารถสแกนเปิดแบบ `file://` จากมือถือได้) และอาศัย PeerJS signaling server สาธารณะในการจับคู่เครื่อง
+- **ตัวตัดเสียงร้อง (`L - R`)**: ใช้งานได้กับไฟล์ MP3/WAV/MP4/WebM ที่นำเข้าจากเครื่อง ส่วนวิดีโอ YouTube ไม่สามารถนำเสียงมาตัดความถี่ผ่าน Web Audio API ได้เนื่องจากข้อจำกัด Cross-Origin ของเบราว์เซอร์ (แนะนำเลือกคลิปที่เป็นคาราโอเกะโดยตรง)
 - **ไฟล์คาราโอเกะจากเครื่อง**: ไฟล์เสียงและวิดีโอ (`MP3`, `WAV`, `OGG`, `M4A`, `MP4`, `WebM`) เล่นได้จริงผ่าน HTML5 Audio/Video ส่วนไฟล์ `.mid` / `.midi` / `.ncn` / `.emk` / `.kar` / `.ubk` ในเวอร์ชันนี้จะใช้ตัวสังเคราะห์เสียง (synth) จำลองจังหวะพื้นฐานแทนการถอดรหัสแทร็ก MIDI เต็มรูปแบบ
 
 ---
@@ -90,10 +100,10 @@ python -m http.server 8000
 ## 🛠️ เทคโนโลยีที่ใช้
 
 - **Core**: HTML5, CSS3, Vanilla JavaScript (ES6+)
-- **Styling & Icons**: [Tailwind CSS (CDN)](https://tailwindcss.com/), [Font Awesome 6.5.1](https://fontawesome.com/), [Google Fonts (`Prompt`)](https://fonts.google.com/specimen/Prompt)
+- **Styling, Icons & Libraries**: [Tailwind CSS (CDN)](https://tailwindcss.com/), [Font Awesome 6.5.1](https://fontawesome.com/), [Google Fonts (`Prompt`)](https://fonts.google.com/specimen/Prompt), [QRCode.js](https://github.com/soldair/node-qrcode), [PeerJS](https://peerjs.com/), [YouTube IFrame Player API](https://developers.google.com/youtube/iframe_api_reference)
 - **Browser Web APIs**:
-  - **Web Audio API** (Synthesizer, Drum Kit, 10-Band BiquadFilter EQ, StereoPanner, Mic Echo/Delay)
+  - **Web Audio API** (Synthesizer, Drum Kit, 10-Band BiquadFilter EQ, StereoPanner, Mic Echo/Delay, Vocal Cancellation)
   - **MediaDevices & MediaRecorder API** (Microphone input & `.webm` vocal recording)
-  - **Canvas API** (Neon Equalizer Visualizer & QR canvas)
-  - **BroadcastChannel API** (Real-time sync สำหรับจอที่ 2)
-  - **LocalStorage API** (บันทึกเพลงที่สร้างเองและการตั้งค่ามิกเซอร์)
+  - **Canvas API** (Neon Equalizer Visualizer & QR Code)
+  - **BroadcastChannel & postMessage API** (Real-time sync สำหรับจอที่ 2)
+  - **LocalStorage & Service Worker API** (บันทึกข้อมูล, เพลย์ลิสต์, ประวัติ, และ PWA)
