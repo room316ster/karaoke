@@ -1013,9 +1013,24 @@
     let recordedChunks = [];
     let isRecording = false;
 
-    // BroadcastChannel for Real-time Sync (2nd Screen & Remote)
-    const syncChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('ubonkaraoke_pro_sync') : null;
+    // BroadcastChannel + postMessage for Real-time Sync (2nd Screen & Remote)
+    const syncChannel = (() => {
+      try {
+        return ('BroadcastChannel' in window) ? new BroadcastChannel('ubonkaraoke_pro_sync') : null;
+      } catch (e) {
+        return null;
+      }
+    })();
     let secondScreenWindow = null;
+
+    function sendToSecondScreen(msg) {
+      if (secondScreenWindow && !secondScreenWindow.closed) {
+        try { secondScreenWindow.postMessage(msg, '*'); } catch (e) {}
+      }
+      if (syncChannel) {
+        try { syncChannel.postMessage(msg); } catch (e) {}
+      }
+    }
 
     /* =========================================================================
        3. INITIALIZATION & UI RENDERING
@@ -1616,6 +1631,9 @@
     function updateNextSongDisplay() {
       const nextEl = document.getElementById('stage-next-song');
       nextEl.textContent = queue.length > 0 ? queue[0].title : '- ว่าง -';
+      if (typeof currentSong !== 'undefined' && currentSong) {
+        broadcastState();
+      }
     }
 
     /* =========================================================================
@@ -1860,6 +1878,7 @@
       if (ytEl && ytEl.contentWindow) {
         ytEl.contentWindow.postMessage(JSON.stringify({ event: 'command', func, args: [] }), '*');
       }
+      sendToSecondScreen({ type: 'SYNC_YT_CMD', payload: { func } });
     }
 
     function startPlayback() {
@@ -1878,6 +1897,9 @@
 
       const videoEl = document.getElementById('html5-video-player');
       if (!videoEl.classList.contains('hidden')) videoEl.play();
+      if (currentSong.mediaType === 'video') {
+        sendToSecondScreen({ type: 'SYNC_VIDEO_CMD', payload: { cmd: 'play' } });
+      }
 
       const tickMs = 50; // 20 FPS smooth lyric sweep
       let beatAccumulator = 0;
@@ -1931,6 +1953,9 @@
 
       const videoEl = document.getElementById('html5-video-player');
       if (!videoEl.classList.contains('hidden')) videoEl.pause();
+      if (currentSong.mediaType === 'video') {
+        sendToSecondScreen({ type: 'SYNC_VIDEO_CMD', payload: { cmd: 'pause' } });
+      }
     }
 
     function stopPlayback() {
@@ -1945,9 +1970,13 @@
         sendYoutubeCommand('stopVideo');
         return;
       }
+      if (currentSong.mediaType === 'video') {
+        sendToSecondScreen({ type: 'SYNC_VIDEO_CMD', payload: { cmd: 'stop' } });
+      }
       updateLyricsUI();
       document.getElementById('seek-bar').value = 0;
       document.getElementById('time-current').textContent = '00:00';
+      broadcastState();
     }
 
     function handleSongCompleted() {
@@ -2233,8 +2262,8 @@
       stage.appendChild(el);
       setTimeout(() => el.remove(), 3200);
 
-      if (shouldBroadcast && syncChannel) {
-        syncChannel.postMessage({ type: 'STAGE_EMOJI', payload: { symbol } });
+      if (shouldBroadcast) {
+        sendToSecondScreen({ type: 'STAGE_EMOJI', payload: { symbol } });
       }
     }
 
@@ -2422,12 +2451,24 @@
     }
 
     function openSecondScreen() {
-      secondScreenWindow = window.open('', 'UbonKaraokeSecondScreen', 'width=1024,height=640');
-      if (!secondScreenWindow) {
-        showToast('เบราว์เซอร์บล็อกหน้าต่างป๊อปอัป กรุณาอนุญาต Pop-up เพื่อเปิดจอที่ 2', 'fa-tv', 'text-amber-400');
+      if (secondScreenWindow && !secondScreenWindow.closed) {
+        secondScreenWindow.focus();
+        broadcastState();
+        showToast('สลับไปยังหน้าต่างจอที่ 2 แล้ว', 'fa-tv', 'text-sky-400');
         return;
       }
 
+      secondScreenWindow = window.open('', 'UbonKaraokeSecondScreen', 'width=1024,height=640');
+      if (!secondScreenWindow || secondScreenWindow.closed) {
+        showToast('เบราว์เซอร์บล็อกหน้าต่างป๊อปอัป กรุณาอนุญาต Pop-up ที่แถบ URL เพื่อเปิดจอที่ 2', 'fa-tv', 'text-amber-400');
+        return;
+      }
+
+      const openerOrigin = (window.location && window.location.protocol && window.location.protocol.startsWith('http'))
+        ? window.location.origin
+        : '';
+
+      secondScreenWindow.document.open();
       secondScreenWindow.document.write(`
         <!DOCTYPE html>
         <html lang="th">
@@ -2436,13 +2477,32 @@
           <title>UbonKaraoke Pro - จอที่ 2 (TV / Projector)</title>
           <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@700;800&display=swap" rel="stylesheet">
           <style>
+            * { box-sizing: border-box; }
             body {
               margin: 0; background: radial-gradient(circle at center, #1e1b4b 0%, #050714 100%);
               color: #fff; font-family: 'Prompt', sans-serif; height: 100vh;
               display: flex; flex-direction: column; justify-content: space-between; align-items: center;
-              overflow: hidden; text-align: center; padding: 24px; box-sizing: border-box;
+              overflow: hidden; text-align: center; padding: 18px 24px; gap: 12px;
             }
-            .header { width: 100%; display: flex; justify-content: space-between; font-size: 18px; color: #facc15; }
+            .header {
+              width: 100%; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+              gap: 10px; font-size: 16px; color: #facc15; z-index: 20;
+            }
+            .header-controls { display: flex; align-items: center; gap: 10px; }
+            .tv-btn {
+              background: rgba(30, 41, 59, 0.9); color: #e2e8f0; border: 1px solid rgba(148, 163, 184, 0.4);
+              border-radius: 10px; padding: 6px 12px; font-family: 'Prompt', sans-serif; font-size: 13px;
+              font-weight: 700; cursor: pointer;
+            }
+            .tv-btn:hover { background: rgba(51, 65, 85, 0.95); border-color: #38bdf8; }
+            .stage-center {
+              flex: 1; width: 100%; position: relative; display: flex; align-items: center; justify-content: center; min-height: 0;
+            }
+            #tv-lyrics-wrap { width: 100%; }
+            #tv-media-wrap {
+              display: none; width: 100%; height: 100%; background: #000; border-radius: 14px;
+              overflow: hidden; border: 1px solid rgba(168, 85, 247, 0.4);
+            }
             .lyric-box { position: relative; display: inline-block; font-size: 5vw; font-weight: 800; line-height: 1.4; }
             .base { color: #fff; text-shadow: 0 4px 12px #000; }
             .fill {
@@ -2450,53 +2510,183 @@
               background: linear-gradient(180deg, #fef08a, #facc15, #ec4899);
               -webkit-background-clip: text; -webkit-text-fill-color: transparent; width: 0%;
             }
-            .sub { font-size: 3.5vw; color: #cbd5e1; margin-top: 24px; }
-            .chord { font-size: 2vw; color: #38bdf8; height: 32px; }
+            .sub { font-size: 3.3vw; color: #cbd5e1; margin-top: 20px; }
+            .chord { font-size: 2vw; color: #38bdf8; min-height: 32px; }
+            #tv-emoji-layer { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 50; }
+            @keyframes tvFloatUp {
+              0% { transform: translateY(0) scale(0.7); opacity: 0; }
+              15% { opacity: 1; transform: translateY(-40px) scale(1.15); }
+              80% { opacity: 0.95; }
+              100% { transform: translateY(-420px) scale(1.3); opacity: 0; }
+            }
+            .tv-emoji {
+              position: absolute; bottom: 24px; font-size: 42px; font-weight: 800;
+              animation: tvFloatUp 3.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+              text-shadow: 0 4px 14px rgba(0,0,0,0.85);
+            }
           </style>
         </head>
         <body>
+          <div id="tv-emoji-layer"></div>
           <div class="header">
             <div id="tv-title">🎤 UbonKaraoke Pro (จอที่ 2)</div>
-            <div id="tv-next">เพลงถัดไป: -</div>
-          </div>
-          <div>
-            <div class="chord" id="tv-chord1"></div>
-            <div class="lyric-box">
-              <span class="base" id="tv-l1-base">พร้อมแสดงเนื้อร้องบนทีวี / โปรเจกเตอร์</span>
-              <span class="fill" id="tv-l1-fill">พร้อมแสดงเนื้อร้องบนทีวี / โปรเจกเตอร์</span>
+            <div class="header-controls">
+              <div id="tv-next">เพลงถัดไป: -</div>
+              <button id="tv-mute-btn" class="tv-btn" onclick="toggleTvMute()">🔇 ปิดเสียงจอ 2</button>
+              <button class="tv-btn" onclick="toggleTvFullscreen()">⛶ เต็มจอ</button>
             </div>
-            <div class="sub" id="tv-l2">ร้องเต็มเสียง ครบทุกฟังก์ชันคาราโอเกะ</div>
           </div>
-          <div style="font-size: 14px; color: #94a3b8;">UbonKaraoke Pro Dual Screen Display</div>
+          <div class="stage-center">
+            <div id="tv-lyrics-wrap">
+              <div class="chord" id="tv-chord1"></div>
+              <div class="lyric-box">
+                <span class="base" id="tv-l1-base">พร้อมแสดงเนื้อร้องบนทีวี / โปรเจกเตอร์</span>
+                <span class="fill" id="tv-l1-fill">พร้อมแสดงเนื้อร้องบนทีวี / โปรเจกเตอร์</span>
+              </div>
+              <div class="sub" id="tv-l2">ร้องเต็มเสียง ครบทุกฟังก์ชันคาราโอเกะ</div>
+            </div>
+            <div id="tv-media-wrap">
+              <video id="tv-video" style="display:none; width:100%; height:100%; object-fit:contain;" muted autoplay playsinline></video>
+              <iframe id="tv-yt" style="display:none; width:100%; height:100%; border:0;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            </div>
+          </div>
+          <div style="font-size: 13px; color: #94a3b8;">UbonKaraoke Pro Dual Screen Display</div>
           <script>
-            const bc = new BroadcastChannel('ubonkaraoke_pro_sync');
-            bc.onmessage = (e) => {
-              if (e.data.type === 'SYNC_STAGE') {
-                const d = e.data.payload;
-                document.getElementById('tv-title').textContent = '🎤 ' + d.title;
-                document.getElementById('tv-next').textContent = 'ถัดไป: ' + d.nextSong;
-                document.getElementById('tv-chord1').textContent = d.chord1;
-                document.getElementById('tv-l1-base').textContent = d.l1;
-                document.getElementById('tv-l1-fill').textContent = d.l1;
-                document.getElementById('tv-l1-fill').style.width = d.pct + '%';
-                document.getElementById('tv-l2').textContent = d.l2;
+            const OPENER_ORIGIN = ${JSON.stringify(openerOrigin)};
+            let lastYoutubeId = '';
+            let lastVideoUrl = '';
+            let tvMuted = true;
+
+            function toggleTvMute() {
+              tvMuted = !tvMuted;
+              const btn = document.getElementById('tv-mute-btn');
+              btn.textContent = tvMuted ? '🔇 ปิดเสียงจอ 2' : '🔊 เปิดเสียงจอ 2';
+              const vid = document.getElementById('tv-video');
+              if (vid) vid.muted = tvMuted;
+              const yt = document.getElementById('tv-yt');
+              if (yt && yt.contentWindow) {
+                yt.contentWindow.postMessage(JSON.stringify({ event: 'command', func: tvMuted ? 'mute' : 'unMute', args: [] }), '*');
               }
-            };
+            }
+
+            function toggleTvFullscreen() {
+              if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(function() {});
+              } else {
+                document.exitFullscreen().catch(function() {});
+              }
+            }
+
+            function spawnTvEmoji(symbol) {
+              const layer = document.getElementById('tv-emoji-layer');
+              if (!layer) return;
+              const el = document.createElement('div');
+              el.className = 'tv-emoji';
+              el.textContent = symbol;
+              el.style.left = (15 + Math.random() * 70) + '%';
+              layer.appendChild(el);
+              setTimeout(function() { el.remove(); }, 3200);
+            }
+
+            function handleSyncMessage(msg) {
+              if (!msg || !msg.type) return;
+              if (msg.type === 'SYNC_STAGE') {
+                const d = msg.payload || {};
+                document.getElementById('tv-title').textContent = '🎤 ' + (d.title || '');
+                document.getElementById('tv-next').textContent = 'ถัดไป: ' + (d.nextSong || '-');
+                document.getElementById('tv-chord1').textContent = d.chord1 || '';
+                document.getElementById('tv-l1-base').textContent = d.l1 || '';
+                document.getElementById('tv-l1-fill').textContent = d.l1 || '';
+                document.getElementById('tv-l1-fill').style.width = (d.pct || 0) + '%';
+                document.getElementById('tv-l2').textContent = d.l2 || '';
+
+                const lyricsWrap = document.getElementById('tv-lyrics-wrap');
+                const mediaWrap = document.getElementById('tv-media-wrap');
+                const vid = document.getElementById('tv-video');
+                const yt = document.getElementById('tv-yt');
+
+                if (d.mediaType === 'youtube' && d.youtubeId) {
+                  lyricsWrap.style.display = 'none';
+                  mediaWrap.style.display = 'block';
+                  vid.pause();
+                  vid.style.display = 'none';
+                  yt.style.display = 'block';
+                  if (d.youtubeId !== lastYoutubeId) {
+                    lastYoutubeId = d.youtubeId;
+                    lastVideoUrl = '';
+                    const originQuery = OPENER_ORIGIN ? '&origin=' + encodeURIComponent(OPENER_ORIGIN) : '';
+                    yt.src = 'https://www.youtube.com/embed/' + encodeURIComponent(d.youtubeId) + '?autoplay=1&mute=' + (tvMuted ? 1 : 0) + '&enablejsapi=1&rel=0' + originQuery;
+                  }
+                } else if (d.mediaType === 'video' && d.mediaUrl) {
+                  lyricsWrap.style.display = 'none';
+                  mediaWrap.style.display = 'block';
+                  yt.src = '';
+                  yt.style.display = 'none';
+                  lastYoutubeId = '';
+                  vid.style.display = 'block';
+                  vid.muted = tvMuted;
+                  if (d.mediaUrl !== lastVideoUrl) {
+                    lastVideoUrl = d.mediaUrl;
+                    vid.src = d.mediaUrl;
+                    vid.play().catch(function() {});
+                  }
+                } else {
+                  lyricsWrap.style.display = 'block';
+                  mediaWrap.style.display = 'none';
+                  vid.pause();
+                  vid.style.display = 'none';
+                  yt.src = '';
+                  yt.style.display = 'none';
+                  lastYoutubeId = '';
+                  lastVideoUrl = '';
+                }
+              } else if (msg.type === 'SYNC_YT_CMD') {
+                const yt = document.getElementById('tv-yt');
+                if (yt && yt.contentWindow && msg.payload && msg.payload.func) {
+                  yt.contentWindow.postMessage(JSON.stringify({ event: 'command', func: msg.payload.func, args: [] }), '*');
+                }
+              } else if (msg.type === 'SYNC_VIDEO_CMD') {
+                const vid = document.getElementById('tv-video');
+                if (vid && msg.payload) {
+                  if (msg.payload.cmd === 'play') vid.play().catch(function() {});
+                  if (msg.payload.cmd === 'pause') vid.pause();
+                  if (msg.payload.cmd === 'stop') { vid.pause(); vid.currentTime = 0; }
+                }
+              } else if (msg.type === 'STAGE_EMOJI' && msg.payload && msg.payload.symbol) {
+                spawnTvEmoji(msg.payload.symbol);
+              }
+            }
+
+            window.addEventListener('message', function(e) {
+              handleSyncMessage(e.data);
+            });
+
+            try {
+              const bc = new BroadcastChannel('ubonkaraoke_pro_sync');
+              bc.onmessage = function(e) { handleSyncMessage(e.data); };
+            } catch (e) {}
+
+            try {
+              if (window.opener && typeof window.opener.broadcastState === 'function') {
+                window.opener.broadcastState();
+              }
+            } catch (e) {}
           <\/script>
         </body>
         </html>
       `);
       secondScreenWindow.document.close();
+      secondScreenWindow.focus();
       broadcastState();
+      setTimeout(broadcastState, 250);
       showToast('เปิดหน้าต่างจอที่ 2 (TV/Projector) เรียบร้อยแล้ว', 'fa-tv', 'text-sky-400');
     }
 
     function broadcastState() {
-      if (!syncChannel) return;
       const lines = currentSong.lyrics || [];
       const line1 = lines[currentLineIdx] || { chord: '', text: '' };
       const line2 = lines[currentLineIdx + 1] || { chord: '', text: '' };
-      syncChannel.postMessage({
+      sendToSecondScreen({
         type: 'SYNC_STAGE',
         payload: {
           title: currentSong.title,
@@ -2504,7 +2694,11 @@
           chord1: showChords ? (line1.chord || '') : '',
           l1: line1.text,
           pct: Math.min(100, Math.round(lineProgress * 100)),
-          l2: line2.text
+          l2: line2.text,
+          mediaType: currentSong.mediaType || 'midi',
+          youtubeId: currentSong.youtubeId || '',
+          mediaUrl: currentSong.mediaUrl || '',
+          isPlaying
         }
       });
     }
