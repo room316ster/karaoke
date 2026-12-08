@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SriKaraoke Pro - ศรีคาราโอเกะ โปร</title>
+  <title>UbonKaraoke Pro - อุบลคาราโอเกะ โปร</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -24,7 +24,7 @@
     ::-webkit-scrollbar-thumb { background: rgba(236, 72, 153, 0.5); border-radius: 9999px; }
     ::-webkit-scrollbar-thumb:hover { background: rgba(236, 72, 153, 0.85); }
 
-    /* SriKaraoke Pro Logo Gradient & Glow */
+    /* UbonKaraoke Pro Logo Gradient & Glow */
     .logo-gradient {
       background: linear-gradient(90deg, #38bdf8 0%, #a855f7 35%, #ec4899 70%, #facc15 100%);
       -webkit-background-clip: text;
@@ -149,7 +149,7 @@
         </div>
         <div>
           <div class="flex items-center gap-2">
-            <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight logo-gradient">SriKaraoke <span class="bg-red-600 text-white text-xs px-1.5 py-0.5 rounded-md align-middle ml-0.5 shadow" style="-webkit-text-fill-color: white;">Pro</span></h1>
+            <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight logo-gradient">UbonKaraoke <span class="bg-red-600 text-white text-xs px-1.5 py-0.5 rounded-md align-middle ml-0.5 shadow" style="-webkit-text-fill-color: white;">Pro</span></h1>
             <span class="hidden md:inline-flex items-center gap-1 text-[11px] bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2 py-0.5 rounded-full">
               <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> ออฟไลน์พร้อมเล่น
             </span>
@@ -228,6 +228,7 @@
         <button onclick="setGenreFilter('สตริง')" data-genre="สตริง" class="genre-btn px-2 py-1 rounded-lg text-[11px] bg-slate-800/90 text-slate-300 hover:bg-slate-700">สตริง</button>
         <button onclick="setGenreFilter('ร็อค')" data-genre="ร็อค" class="genre-btn px-2 py-1 rounded-lg text-[11px] bg-slate-800/90 text-slate-300 hover:bg-slate-700">ร็อค</button>
         <button onclick="setGenreFilter('สามช่า')" data-genre="สามช่า" class="genre-btn px-2 py-1 rounded-lg text-[11px] bg-slate-800/90 text-slate-300 hover:bg-slate-700">สามช่า</button>
+        <button onclick="setGenreFilter('YouTube')" data-genre="YouTube" class="genre-btn px-2 py-1 rounded-lg text-[11px] bg-slate-800/90 text-red-300 hover:bg-red-900/50">YouTube</button>
       </div>
 
       <!-- Local File Import & YouTube Loader -->
@@ -236,13 +237,13 @@
           <i class="fa-solid fa-folder-open text-sky-400 text-sm"></i>
           <span class="text-[11px] font-semibold text-sky-200">เปิดไฟล์เครื่อง</span>
           <span class="text-[9px] text-slate-400">MP3/MP4/MID/NCN</span>
-          <input type="file" id="local-file-input" accept=".mp3,.wav,.ogg,.m4a,.mp4,.webm,.mid,.midi,.ncn,.emk,.kar,.sri" multiple onchange="handleLocalFiles(event)" class="hidden">
+          <input type="file" id="local-file-input" accept=".mp3,.wav,.ogg,.m4a,.mp4,.webm,.mid,.midi,.ncn,.emk,.kar,.ubk" multiple onchange="handleLocalFiles(event)" class="hidden">
         </label>
 
-        <button onclick="openModal('youtube-modal')" class="bg-gradient-to-r from-red-600/30 to-pink-600/30 hover:from-red-600/50 hover:to-pink-600/50 border border-red-400/40 rounded-xl p-2 text-center transition flex flex-col items-center justify-center gap-0.5">
+        <button onclick="openYoutubeSearchModal()" class="bg-gradient-to-r from-red-600/30 to-pink-600/30 hover:from-red-600/50 hover:to-pink-600/50 border border-red-400/40 rounded-xl p-2 text-center transition flex flex-col items-center justify-center gap-0.5">
           <i class="fa-brands fa-youtube text-red-400 text-sm"></i>
           <span class="text-[11px] font-semibold text-red-200">YouTube คาราโอเกะ</span>
-          <span class="text-[9px] text-slate-400">ใส่ลิงก์ / ค้นหา</span>
+          <span class="text-[9px] text-slate-400">ค้นหาเพลง / วางลิงก์</span>
         </button>
       </div>
 
@@ -283,7 +284,7 @@
         </div>
 
         <!-- Video / YouTube Container (Shown when playing MP4/YouTube) -->
-        <div id="media-player-container" class="hidden absolute inset-0 z-10 bg-black flex items-center justify-center">
+        <div id="media-player-container" class="hidden absolute top-[56px] bottom-[84px] inset-x-0 z-20 bg-black flex items-center justify-center">
           <video id="html5-video-player" class="w-full h-full object-contain hidden" playsinline></video>
           <iframe id="youtube-iframe-player" class="w-full h-full hidden" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
         </div>
@@ -297,7 +298,7 @@
             <span id="play-status-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-pink-600 text-white shadow">พร้อมร้อง</span>
             <div>
               <h3 id="stage-song-title" class="text-sm sm:text-base font-bold text-amber-300 leading-tight">เลือกเพลงเพื่อเริ่มร้องคาราโอเกะ</h3>
-              <p id="stage-song-meta" class="text-[11px] text-slate-300">ศิลปิน: SriKaraoke Band • คีย์: 0 • จังหวะ: 120 BPM</p>
+              <p id="stage-song-meta" class="text-[11px] text-slate-300">ศิลปิน: UbonKaraoke Band • คีย์: 0 • จังหวะ: 120 BPM</p>
             </div>
           </div>
 
@@ -326,8 +327,8 @@
           <!-- Line 1 (Active Sweeping Lyric) -->
           <div class="my-1 max-w-full overflow-hidden">
             <div class="lyric-line-wrapper text-2xl sm:text-4xl md:text-[42px] font-extrabold tracking-wide">
-              <span id="lyric-1-base" class="lyric-base">ยินดีต้อนรับสู่ SriKaraoke Pro</span>
-              <span id="lyric-1-fill" class="lyric-fill" style="width: 45%;">ยินดีต้อนรับสู่ SriKaraoke Pro</span>
+              <span id="lyric-1-base" class="lyric-base">ยินดีต้อนรับสู่ UbonKaraoke Pro</span>
+              <span id="lyric-1-fill" class="lyric-fill" style="width: 45%;">ยินดีต้อนรับสู่ UbonKaraoke Pro</span>
             </div>
           </div>
 
@@ -678,7 +679,7 @@
           </div>
           <div>
             <label class="text-[11px] text-slate-300 block mb-1">ชื่อศิลปิน</label>
-            <input id="maker-artist" type="text" placeholder="เช่น ศรีคาราโอเกะ" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-white">
+            <input id="maker-artist" type="text" placeholder="เช่น อุบลคาราโอเกะ" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-white">
           </div>
           <div>
             <label class="text-[11px] text-slate-300 block mb-1">แนวเพลง & จังหวะ (BPM)</label>
@@ -698,7 +699,7 @@
 
         <div>
           <label class="text-[11px] text-slate-300 block mb-1">พิมพ์เนื้อร้องทีละบรรทัด (ใส่คอร์ดในวงเล็บเหลี่ยมได้ เช่น [C]รักเธอเสมอ [Am]ไม่เคยเปลี่ยน)</label>
-          <textarea id="maker-lyrics" rows="6" placeholder="[C]คืนนี้ดาวเต็มฟ้า [Am]คิดถึงหน้าคนไกล&#10;[F]ส่งเสียงเพลงคาราโอเกะ [G]ไปให้ถึงเธอ&#10;[C]ร้องให้ดังก้องฟ้า [Em]สุขอุราทุกคน&#10;[F]ศรีคาราโอเกะโปร [G]จัดเต็มทุกงาน [C]ปาร์ตี้" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-xs text-white leading-relaxed focus:outline-none focus:border-purple-500"></textarea>
+          <textarea id="maker-lyrics" rows="6" placeholder="[C]คืนนี้ดาวเต็มฟ้า [Am]คิดถึงหน้าคนไกล&#10;[F]ส่งเสียงเพลงคาราโอเกะ [G]ไปให้ถึงเธอ&#10;[C]ร้องให้ดังก้องฟ้า [Em]สุขอุราทุกคน&#10;[F]อุบลคาราโอเกะโปร [G]จัดเต็มทุกงาน [C]ปาร์ตี้" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-xs text-white leading-relaxed focus:outline-none focus:border-purple-500"></textarea>
         </div>
 
         <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-700">
@@ -713,14 +714,86 @@
     </div>
   </div>
 
-  <!-- 4. YouTube Karaoke Loader Modal -->
+  <!-- 4. YouTube Karaoke Search & Loader Modal -->
   <div id="youtube-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3">
-    <div class="glass-panel border border-red-400/40 rounded-2xl w-full max-w-lg overflow-hidden shadow-2xl">
-      <div class="p-3.5 border-b border-slate-700 flex items-center justify-between bg-slate-900/90">
-        <h3 class="text-base font-bold text-red-400 flex items-center gap-2"><i class="fa-brands fa-youtube"></i> เล่นวิดีโอคาราโอเกะจาก YouTube</h3>
-        <button onclick="closeModal('youtube-modal')" class="w-8 h-8 rounded-xl bg-red-600/30 hover:bg-red-600 text-white flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+    <div class="glass-panel border border-red-400/40 rounded-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="p-3.5 border-b border-slate-700 flex items-center justify-between gap-2 bg-slate-900/90">
+        <h3 class="text-base font-bold text-red-400 flex items-center gap-2"><i class="fa-brands fa-youtube"></i> ค้นหาและเล่นคาราโอเกะจาก YouTube</h3>
+        <div class="flex items-center gap-1.5">
+          <button onclick="toggleYoutubeApiKeyPanel()" class="px-2.5 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-300 text-xs font-semibold flex items-center gap-1" title="ตั้งค่า YouTube Data API v3 Key (ไม่บังคับ)">
+            <i class="fa-solid fa-gear text-amber-400"></i> <span>API Key</span>
+          </button>
+          <button onclick="closeModal('youtube-modal')" class="w-8 h-8 rounded-xl bg-red-600/30 hover:bg-red-600 text-white flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+        </div>
       </div>
-      <div class="p-4 space-y-3">
+
+      <!-- Mode Tabs -->
+      <div class="px-4 pt-3 flex items-center gap-2 border-b border-slate-800 bg-slate-900/60 pb-2.5">
+        <button id="yt-tab-search" onclick="switchYoutubeTab('search')" class="px-3 py-1.5 rounded-xl bg-red-600 text-white text-xs font-bold flex items-center gap-1.5 transition">
+          <i class="fa-solid fa-magnifying-glass"></i> ค้นหาเพลง YouTube
+        </button>
+        <button id="yt-tab-url" onclick="switchYoutubeTab('url')" class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 hover:bg-slate-700 text-xs font-semibold flex items-center gap-1.5 transition">
+          <i class="fa-solid fa-link"></i> วางลิงก์ / Video ID
+        </button>
+      </div>
+
+      <!-- Collapsible API Key Settings Panel -->
+      <div id="yt-apikey-panel" class="hidden px-4 py-3 bg-slate-950/90 border-b border-slate-800 space-y-2">
+        <p class="text-[11px] text-slate-300 leading-relaxed">
+          ปกติระบบสามารถค้นหาเพลงได้ฟรีทันทีโดยไม่ต้องใช้ Key แต่หากเซิร์ฟเวอร์ค้นหาสาธารณะช้าหรือไม่ตอบสนอง สามารถใส่ <b class="text-amber-300">YouTube Data API v3 Key</b> ส่วนตัวได้ (เก็บไว้เฉพาะในเบราว์เซอร์เครื่องนี้)
+        </p>
+        <div class="flex flex-wrap gap-1.5">
+          <input id="yt-api-key-input" type="password" placeholder="วาง YouTube Data API v3 Key ที่นี่..." class="flex-1 min-w-[200px] bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-white focus:outline-none focus:border-amber-400">
+          <button onclick="saveYoutubeApiKey()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">บันทึก Key</button>
+          <button onclick="clearYoutubeApiKey()" class="px-3 py-1.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-semibold">ล้าง Key</button>
+        </div>
+      </div>
+
+      <!-- Tab 1: Direct YouTube Search -->
+      <div id="yt-panel-search" class="p-4 flex-1 overflow-y-auto space-y-3">
+        <div class="flex gap-2">
+          <div class="relative flex-1">
+            <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400 text-xs"></i>
+            <input id="yt-search-input" type="text" onkeydown="if(event.key==='Enter') searchYoutubeSongs()" placeholder="พิมพ์ชื่อเพลง หรือ ชื่อศิลปิน เช่น มนต์รักลูกทุ่ง, ก้อง ห้วยไร่..." class="w-full bg-slate-900 border border-slate-700 rounded-xl pl-8 pr-3 py-2 text-xs text-white focus:outline-none focus:border-red-500">
+          </div>
+          <button onclick="searchYoutubeSongs()" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-bold flex items-center gap-1.5 shrink-0 transition active:scale-95">
+            <i class="fa-solid fa-search"></i> ค้นหา
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+          <label class="flex items-center gap-1.5 text-slate-300 cursor-pointer select-none">
+            <input id="yt-auto-karaoke" type="checkbox" checked class="accent-red-500">
+            <span>เติมคำว่า <b class="text-amber-300">"คาราโอเกะ"</b> อัตโนมัติเมื่อค้นหา</span>
+          </label>
+          <span id="yt-search-mode-badge" class="px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-500/30 text-[10px] font-semibold">
+            โหมด: ค้นหาฟรีอัตโนมัติ
+          </span>
+        </div>
+
+        <!-- Quick Genre Chips -->
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-[10px] text-slate-400">ค้นหาด่วน:</span>
+          <button onclick="quickYoutubeSearch('ลูกทุ่ง คาราโอเกะ')" class="px-2 py-0.5 rounded-lg bg-slate-800 hover:bg-red-600/40 border border-slate-700 text-[11px] text-amber-300">ลูกทุ่ง</button>
+          <button onclick="quickYoutubeSearch('หมอลำ คาราโอเกะ')" class="px-2 py-0.5 rounded-lg bg-slate-800 hover:bg-red-600/40 border border-slate-700 text-[11px] text-pink-300">หมอลำ</button>
+          <button onclick="quickYoutubeSearch('เพื่อชีวิต คาราโอเกะ')" class="px-2 py-0.5 rounded-lg bg-slate-800 hover:bg-red-600/40 border border-slate-700 text-[11px] text-emerald-300">เพื่อชีวิต</button>
+          <button onclick="quickYoutubeSearch('สตริง ฮิต คาราโอเกะ')" class="px-2 py-0.5 rounded-lg bg-slate-800 hover:bg-red-600/40 border border-slate-700 text-[11px] text-sky-300">สตริง</button>
+          <button onclick="quickYoutubeSearch('สามช่า มันส์ๆ คาราโอเกะ')" class="px-2 py-0.5 rounded-lg bg-slate-800 hover:bg-red-600/40 border border-slate-700 text-[11px] text-purple-300">สามช่า</button>
+          <button onclick="quickYoutubeSearch('สากล karaoke')" class="px-2 py-0.5 rounded-lg bg-slate-800 hover:bg-red-600/40 border border-slate-700 text-[11px] text-slate-200">สากล</button>
+        </div>
+
+        <!-- Search Results List -->
+        <div id="yt-search-results" class="max-h-[45vh] overflow-y-auto space-y-2 pr-1">
+          <div class="text-center py-8 text-xs text-slate-400 bg-slate-900/50 rounded-xl border border-slate-800">
+            <i class="fa-brands fa-youtube text-3xl text-red-500/80 mb-2 block"></i>
+            พิมพ์ชื่อเพลงหรือศิลปินด้านบนแล้วกด <b>ค้นหา</b> หรือกด Enter<br>
+            เพื่อเลือกเล่นหรือเพิ่มเข้าคิวได้ทันทีโดยไม่ต้องแนบลิงก์
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 2: Manual URL / Video ID -->
+      <div id="yt-panel-url" class="hidden p-4 space-y-3">
         <div>
           <label class="text-xs text-slate-300 block mb-1">วางลิงก์ YouTube หรือ Video ID (เช่น https://www.youtube.com/watch?v=...)</label>
           <input id="yt-url-input" type="text" placeholder="วางลิงก์ YouTube คาราโอเกะที่นี่..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-red-500">
@@ -730,7 +803,10 @@
           <input id="yt-title-input" type="text" placeholder="เช่น คาราโอเกะ YouTube ปาร์ตี้" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
         </div>
         <div class="flex justify-end gap-2 pt-2">
-          <button onclick="loadYoutubeKaraoke()" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-bold flex items-center gap-1.5">
+          <button onclick="loadYoutubeKaraoke(false)" class="px-3.5 py-2 rounded-xl bg-sky-600/30 hover:bg-sky-600 border border-sky-400/40 text-sky-200 hover:text-white text-xs font-bold flex items-center gap-1.5">
+            <i class="fa-solid fa-plus"></i> เพิ่มเข้าคิว
+          </button>
+          <button onclick="loadYoutubeKaraoke(true)" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-bold flex items-center gap-1.5">
             <i class="fa-solid fa-play"></i> เล่น YouTube ทันที
           </button>
         </div>
@@ -764,9 +840,9 @@
        ========================================================================= */
     const DEFAULT_SONGS = [
       {
-        id: 'SK001',
+        id: 'UK001',
         title: 'มนต์รักลูกทุ่งอีสาน',
-        artist: 'ศรีคาราโอเกะ แบนด์',
+        artist: 'อุบลคาราโอเกะ แบนด์',
         genre: 'ลูกทุ่ง',
         bpm: 112,
         keyRoot: 60, // C4
@@ -784,7 +860,7 @@
         ]
       },
       {
-        id: 'SK002',
+        id: 'UK002',
         title: 'สามช่าพาม่วน (โจ๊ะทั้งคืน)',
         artist: 'คณะสามช่า วาไรตี้',
         genre: 'สามช่า',
@@ -800,11 +876,11 @@
           { chord: 'Gm              Dm', text: 'เรื่องทุกข์เรื่องเศร้า โยนทิ้งไปก่อน' },
           { chord: 'A7              Dm', text: 'คืนนี้แน่นอน สนุกกันให้สุดเหวี่ยง' },
           { chord: 'Dm              Gm', text: 'รำวงสามช่า เต้นตามจังหวะเสียง' },
-          { chord: 'A7              Dm', text: 'ม่วนซื่นโฮแซว ศรีคาราโอเกะโปร!' }
+          { chord: 'A7              Dm', text: 'ม่วนซื่นโฮแซว อุบลคาราโอเกะโปร!' }
         ]
       },
       {
-        id: 'SK003',
+        id: 'UK003',
         title: 'แสงจันทร์แห่งความหวัง',
         artist: 'คนเดินทาง เพื่อชีวิต',
         genre: 'เพื่อชีวิต',
@@ -824,7 +900,7 @@
         ]
       },
       {
-        id: 'SK004',
+        id: 'UK004',
         title: 'สายลมแห่งรักนิรันดร์',
         artist: 'สุนทราภิรมย์',
         genre: 'ลูกกรุง',
@@ -844,7 +920,7 @@
         ]
       },
       {
-        id: 'SK005',
+        id: 'UK005',
         title: 'ใจสั่งให้รักเธอ',
         artist: 'The Modern Pop',
         genre: 'สตริง',
@@ -864,7 +940,7 @@
         ]
       },
       {
-        id: 'SK006',
+        id: 'UK006',
         title: 'ระเบิดพลังร็อค!',
         artist: 'Thunder Rock TH',
         genre: 'ร็อค',
@@ -888,7 +964,7 @@
     /* =========================================================================
        2. GLOBAL APPLICATION STATE
        ========================================================================= */
-    let songs = JSON.parse(localStorage.getItem('srikaraoke_songs') || 'null') || [...DEFAULT_SONGS];
+    let songs = JSON.parse(localStorage.getItem('ubonkaraoke_songs') || 'null') || [...DEFAULT_SONGS];
     let queue = [songs[0], songs[1]];
     let currentSong = songs[0];
     let currentGenreFilter = 'ALL';
@@ -938,7 +1014,7 @@
     let isRecording = false;
 
     // BroadcastChannel for Real-time Sync (2nd Screen & Remote)
-    const syncChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('srikaraoke_pro_sync') : null;
+    const syncChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('ubonkaraoke_pro_sync') : null;
     let secondScreenWindow = null;
 
     /* =========================================================================
@@ -952,6 +1028,7 @@
       buildGraphicEqUI();
       generateQRCode();
       setupVisualizer();
+      updateYoutubeSearchModeBadge();
       loadSongIntoStage(currentSong, false);
 
       // Listen for Remote / 2nd Screen messages
@@ -1016,7 +1093,8 @@
     }
 
     function renderSongLibrary() {
-      const query = document.getElementById('song-search-input').value.trim().toLowerCase();
+      const rawQuery = document.getElementById('song-search-input').value.trim();
+      const query = rawQuery.toLowerCase();
       const filtered = songs.filter(s => {
         const matchGenre = currentGenreFilter === 'ALL' || s.genre === currentGenreFilter;
         const matchText = s.title.toLowerCase().includes(query) ||
@@ -1029,15 +1107,15 @@
       const listEl = document.getElementById('song-library-list');
       const remoteSelect = document.getElementById('remote-song-select');
 
-      listEl.innerHTML = filtered.map(song => `
+      let html = filtered.map(song => `
         <div class="bg-slate-900/85 hover:bg-slate-800/95 border border-slate-700/70 hover:border-pink-500/50 rounded-xl p-2 flex items-center justify-between gap-2 transition group">
           <div class="min-w-0 flex-1 cursor-pointer" onclick="playSongImmediately('${song.id}')">
             <div class="flex items-center gap-1.5">
               <span class="text-[10px] font-mono bg-purple-500/20 text-purple-300 px-1.5 py-0.2 rounded">${song.id}</span>
-              <span class="text-[10px] bg-amber-500/15 text-amber-300 px-1.5 py-0.2 rounded">${song.genre}</span>
+              <span class="text-[10px] bg-amber-500/15 text-amber-300 px-1.5 py-0.2 rounded">${escapeHtml(song.genre)}</span>
             </div>
-            <p class="text-xs font-bold text-white truncate mt-0.5 group-hover:text-pink-300">${song.title}</p>
-            <p class="text-[10px] text-slate-400 truncate">${song.artist} • ${song.bpm} BPM</p>
+            <p class="text-xs font-bold text-white truncate mt-0.5 group-hover:text-pink-300">${escapeHtml(song.title)}</p>
+            <p class="text-[10px] text-slate-400 truncate">${escapeHtml(song.artist)} • ${song.bpm} BPM</p>
           </div>
           <div class="flex items-center gap-1">
             <button onclick="addToQueueById('${song.id}')" class="px-2 py-1.5 rounded-lg bg-sky-600/30 hover:bg-sky-600 text-sky-200 hover:text-white text-[11px] font-bold transition" title="เพิ่มเข้าคิว">
@@ -1050,8 +1128,23 @@
         </div>
       `).join('');
 
+      if (rawQuery) {
+        html += `
+          <button onclick="openYoutubeSearchWithQuery(document.getElementById('song-search-input').value.trim())" class="w-full p-2.5 rounded-xl bg-gradient-to-r from-red-600/30 to-pink-600/30 hover:from-red-600/50 hover:to-pink-600/50 border border-red-400/50 text-left flex items-center gap-2.5 transition group">
+            <i class="fa-brands fa-youtube text-red-400 text-lg shrink-0"></i>
+            <div class="min-w-0 flex-1">
+              <p class="text-xs font-bold text-red-200 group-hover:text-white truncate">ค้นหา "${escapeHtml(rawQuery)}" บน YouTube คาราโอเกะ</p>
+              <p class="text-[10px] text-slate-300">กดเพื่อค้นหาเพลงจาก YouTube ทันที</p>
+            </div>
+            <i class="fa-solid fa-arrow-right text-red-300 text-xs"></i>
+          </button>
+        `;
+      }
+
+      listEl.innerHTML = html;
+
       if (remoteSelect) {
-        remoteSelect.innerHTML = songs.map(s => `<option value="${s.id}">[${s.id}] ${s.title} - ${s.artist}</option>`).join('');
+        remoteSelect.innerHTML = songs.map(s => `<option value="${s.id}">[${s.id}] ${escapeHtml(s.title)} - ${escapeHtml(s.artist)}</option>`).join('');
       }
     }
 
@@ -1080,7 +1173,7 @@
             { chord: 'C               G', text: `กำลังเล่นไฟล์: ${file.name}` },
             { chord: 'Am              F', text: `รูปแบบไฟล์คาราโอเกะ (${ext}) พร้อมใช้งาน` },
             { chord: 'C               G', text: 'ร้องเต็มเสียง ปรับคีย์และมิกเซอร์ได้ตามใจ' },
-            { chord: 'F       G       C', text: 'SriKaraoke Pro รองรับทุกไฟล์คาราโอเกะ!' }
+            { chord: 'F       G       C', text: 'UbonKaraoke Pro รองรับทุกไฟล์คาราโอเกะ!' }
           ]
         };
         songs.unshift(newSong);
@@ -1092,36 +1185,365 @@
       showToast(`นำเข้าไฟล์สำเร็จ ${files.length} รายการ และเพิ่มเข้าคิวแล้ว`, 'fa-folder-open', 'text-sky-400');
     }
 
-    function loadYoutubeKaraoke() {
-      const rawUrl = document.getElementById('yt-url-input').value.trim();
-      const customTitle = document.getElementById('yt-title-input').value.trim() || 'YouTube คาราโอเกะ';
-      if (!rawUrl) {
-        showToast('กรุณาวางลิงก์ YouTube หรือ Video ID', 'fa-triangle-exclamation', 'text-red-400');
+    let ytSearchResults = [];
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function decodeHtmlEntities(str) {
+      const txt = document.createElement('textarea');
+      txt.innerHTML = String(str || '');
+      return txt.value;
+    }
+
+    function formatDurationSec(sec) {
+      const total = Number(sec);
+      if (!Number.isFinite(total) || total <= 0) return '';
+      const h = Math.floor(total / 3600);
+      const m = Math.floor((total % 3600) / 60);
+      const s = Math.floor(total % 60);
+      if (h > 0) return `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      return `${m}:${String(s).padStart(2, '0')}`;
+    }
+
+    function extractYoutubeId(raw, allowBareId = true) {
+      const input = String(raw || '').trim();
+      if (!input) return null;
+      const urlMatch = input.match(/(?:v=|\/embed\/|youtu\.be\/|\/shorts\/|\/live\/)([a-zA-Z0-9_-]{11})/);
+      if (urlMatch) return urlMatch[1];
+      if (allowBareId && /^[a-zA-Z0-9_-]{11}$/.test(input)) return input;
+      return null;
+    }
+
+    function openYoutubeSearchModal() {
+      openModal('youtube-modal');
+      switchYoutubeTab('search');
+      updateYoutubeSearchModeBadge();
+      setTimeout(() => {
+        const el = document.getElementById('yt-search-input');
+        if (el) el.focus();
+      }, 60);
+    }
+
+    function openYoutubeSearchWithQuery(q) {
+      openModal('youtube-modal');
+      switchYoutubeTab('search');
+      updateYoutubeSearchModeBadge();
+      const input = document.getElementById('yt-search-input');
+      if (input) {
+        input.value = q;
+        searchYoutubeSongs();
+      }
+    }
+
+    function switchYoutubeTab(tab) {
+      const isSearch = tab === 'search';
+      document.getElementById('yt-panel-search').classList.toggle('hidden', !isSearch);
+      document.getElementById('yt-panel-url').classList.toggle('hidden', isSearch);
+
+      document.getElementById('yt-tab-search').className = isSearch
+        ? 'px-3 py-1.5 rounded-xl bg-red-600 text-white text-xs font-bold flex items-center gap-1.5 transition'
+        : 'px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 hover:bg-slate-700 text-xs font-semibold flex items-center gap-1.5 transition';
+      document.getElementById('yt-tab-url').className = !isSearch
+        ? 'px-3 py-1.5 rounded-xl bg-red-600 text-white text-xs font-bold flex items-center gap-1.5 transition'
+        : 'px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 hover:bg-slate-700 text-xs font-semibold flex items-center gap-1.5 transition';
+    }
+
+    function toggleYoutubeApiKeyPanel() {
+      const panel = document.getElementById('yt-apikey-panel');
+      panel.classList.toggle('hidden');
+      if (!panel.classList.contains('hidden')) {
+        document.getElementById('yt-api-key-input').value = localStorage.getItem('ubonkaraoke_yt_api_key') || '';
+      }
+    }
+
+    function updateYoutubeSearchModeBadge() {
+      const badge = document.getElementById('yt-search-mode-badge');
+      if (!badge) return;
+      const hasKey = Boolean(localStorage.getItem('ubonkaraoke_yt_api_key'));
+      if (hasKey) {
+        badge.className = 'px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[10px] font-semibold';
+        badge.textContent = 'โหมด: YouTube API v3';
+      } else {
+        badge.className = 'px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-500/30 text-[10px] font-semibold';
+        badge.textContent = 'โหมด: ค้นหาฟรีอัตโนมัติ';
+      }
+    }
+
+    function saveYoutubeApiKey() {
+      const val = document.getElementById('yt-api-key-input').value.trim();
+      if (!val) {
+        showToast('กรุณาวาง YouTube Data API v3 Key ก่อนบันทึก', 'fa-triangle-exclamation', 'text-amber-400');
+        return;
+      }
+      localStorage.setItem('ubonkaraoke_yt_api_key', val);
+      updateYoutubeSearchModeBadge();
+      document.getElementById('yt-apikey-panel').classList.add('hidden');
+      showToast('บันทึก YouTube API Key เรียบร้อยแล้ว', 'fa-key', 'text-emerald-400');
+    }
+
+    function clearYoutubeApiKey() {
+      localStorage.removeItem('ubonkaraoke_yt_api_key');
+      document.getElementById('yt-api-key-input').value = '';
+      updateYoutubeSearchModeBadge();
+      showToast('ลบ YouTube API Key แล้ว (กลับสู่โหมดค้นหาฟรี)', 'fa-rotate-left', 'text-sky-300');
+    }
+
+    function quickYoutubeSearch(term) {
+      const input = document.getElementById('yt-search-input');
+      input.value = term;
+      searchYoutubeSongs();
+    }
+
+    async function fetchJsonWithTimeout(url, timeoutMs = 5500) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const res = await fetch(url, { signal: controller.signal });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return await res.json();
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    async function searchViaYoutubeApi(query, apiKey) {
+      const url = `https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoEmbeddable=true&maxResults=10&q=${encodeURIComponent(query)}&key=${encodeURIComponent(apiKey)}`;
+      const data = await fetchJsonWithTimeout(url, 7000);
+      const items = (data.items || [])
+        .filter(item => item.id && item.id.videoId)
+        .map(item => ({
+          videoId: item.id.videoId,
+          title: decodeHtmlEntities(item.snippet?.title || 'YouTube Karaoke'),
+          author: decodeHtmlEntities(item.snippet?.channelTitle || 'YouTube'),
+          thumbnail: item.snippet?.thumbnails?.medium?.url || `https://i.ytimg.com/vi/${item.id.videoId}/mqdefault.jpg`,
+          duration: ''
+        }));
+      if (!items.length) throw new Error('ไม่พบผลลัพธ์จาก YouTube API');
+      return items;
+    }
+
+    async function searchViaPublicInstances(query) {
+      const pipedHosts = [
+        'https://pipedapi.kavin.rocks',
+        'https://api.piped.private.coffee',
+        'https://pipedapi.adminforge.de'
+      ];
+      const invidiousHosts = [
+        'https://inv.nadeko.net',
+        'https://invidious.nerdvpn.de',
+        'https://yewtu.be'
+      ];
+
+      const pipedPromises = pipedHosts.map(async (host) => {
+        const data = await fetchJsonWithTimeout(`${host}/search?q=${encodeURIComponent(query)}&filter=videos`, 5500);
+        const items = (data.items || [])
+          .map(item => {
+            const vid = extractYoutubeId(item.url || '', false);
+            if (!vid) return null;
+            return {
+              videoId: vid,
+              title: item.title || 'YouTube Karaoke',
+              author: item.uploaderName || 'YouTube',
+              thumbnail: item.thumbnail || `https://i.ytimg.com/vi/${vid}/mqdefault.jpg`,
+              duration: formatDurationSec(item.duration)
+            };
+          })
+          .filter(Boolean)
+          .slice(0, 12);
+        if (!items.length) throw new Error('Empty Piped results');
+        return items;
+      });
+
+      const invidiousPromises = invidiousHosts.map(async (host) => {
+        const data = await fetchJsonWithTimeout(`${host}/api/v1/search?q=${encodeURIComponent(query)}&type=video`, 5500);
+        if (!Array.isArray(data)) throw new Error('Invalid Invidious response');
+        const items = data
+          .filter(item => item && item.videoId)
+          .map(item => ({
+            videoId: item.videoId,
+            title: item.title || 'YouTube Karaoke',
+            author: item.author || 'YouTube',
+            thumbnail: `https://i.ytimg.com/vi/${item.videoId}/mqdefault.jpg`,
+            duration: formatDurationSec(item.lengthSeconds)
+          }))
+          .slice(0, 12);
+        if (!items.length) throw new Error('Empty Invidious results');
+        return items;
+      });
+
+      return Promise.any([...pipedPromises, ...invidiousPromises]);
+    }
+
+    async function searchYoutubeSongs() {
+      const inputEl = document.getElementById('yt-search-input');
+      const resultsEl = document.getElementById('yt-search-results');
+      const rawQuery = inputEl.value.trim();
+
+      if (!rawQuery) {
+        showToast('กรุณาพิมพ์ชื่อเพลงหรือศิลปินที่ต้องการค้นหา', 'fa-triangle-exclamation', 'text-amber-400');
+        inputEl.focus();
         return;
       }
 
-      let videoId = rawUrl;
-      const match = rawUrl.match(/(?:v=|\/embed\/|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
-      if (match) videoId = match[1];
+      // If user pasted a direct YouTube URL, load it immediately
+      if (/youtube\.com|youtu\.be/i.test(rawQuery)) {
+        const directId = extractYoutubeId(rawQuery, false);
+        if (directId) {
+          addOrPlayYoutubeSong({
+            videoId: directId,
+            title: 'YouTube คาราโอเกะ',
+            author: 'YouTube Karaoke'
+          }, true);
+          return;
+        }
+      }
 
-      const ytSong = {
-        id: 'YT' + Math.floor(100 + Math.random() * 899),
+      const autoKaraoke = document.getElementById('yt-auto-karaoke')?.checked;
+      const hasKaraokeWord = /คาราโอเกะ|karaoke/i.test(rawQuery);
+      const finalQuery = (autoKaraoke && !hasKaraokeWord) ? `${rawQuery} คาราโอเกะ` : rawQuery;
+
+      resultsEl.innerHTML = `
+        <div class="text-center py-8 text-xs text-slate-300 bg-slate-900/50 rounded-xl border border-slate-800">
+          <i class="fa-solid fa-spinner fa-spin text-2xl text-red-400 mb-2 block"></i>
+          กำลังค้นหา <b>"${escapeHtml(finalQuery)}"</b> บน YouTube...
+        </div>
+      `;
+
+      const apiKey = localStorage.getItem('ubonkaraoke_yt_api_key');
+      try {
+        let items;
+        let sourceLabel = 'ค้นหาฟรีอัตโนมัติ';
+        if (apiKey) {
+          try {
+            items = await searchViaYoutubeApi(finalQuery, apiKey);
+            sourceLabel = 'YouTube Data API v3';
+          } catch (apiErr) {
+            showToast('YouTube API Key มีปัญหา กำลังสลับไปค้นหาฟรีอัตโนมัติ...', 'fa-triangle-exclamation', 'text-amber-400');
+            items = await searchViaPublicInstances(finalQuery);
+          }
+        } else {
+          items = await searchViaPublicInstances(finalQuery);
+        }
+
+        ytSearchResults = items;
+        renderYoutubeSearchResults(finalQuery, sourceLabel);
+      } catch (err) {
+        ytSearchResults = [];
+        const ytWebUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(finalQuery)}`;
+        resultsEl.innerHTML = `
+          <div class="p-4 rounded-xl bg-red-950/40 border border-red-500/40 text-xs text-slate-200 space-y-2.5">
+            <div class="font-bold text-red-300 flex items-center gap-1.5">
+              <i class="fa-solid fa-triangle-exclamation"></i> ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ค้นหาฟรีในขณะนี้
+            </div>
+            <p class="text-[11px] text-slate-300 leading-relaxed">
+              เซิร์ฟเวอร์ค้นหาสาธารณะอาจช้าหรือไม่ตอบสนองชั่วคราว คุณสามารถเลือกใช้วิธีสำรองด้านล่างได้ทันที:
+            </p>
+            <div class="flex flex-wrap gap-2">
+              <a href="${ytWebUrl}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold inline-flex items-center gap-1.5">
+                <i class="fa-brands fa-youtube"></i> เปิดค้นหาบน YouTube
+              </a>
+              <button onclick="toggleYoutubeApiKeyPanel()" class="px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-300 font-bold">
+                <i class="fa-solid fa-key"></i> ใส่ API Key ส่วนตัว (ฟรี)
+              </button>
+              <button onclick="switchYoutubeTab('url')" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-semibold">
+                <i class="fa-solid fa-link"></i> วางลิงก์แทน
+              </button>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function renderYoutubeSearchResults(query, sourceLabel) {
+      const resultsEl = document.getElementById('yt-search-results');
+      if (!ytSearchResults.length) {
+        resultsEl.innerHTML = `<div class="text-center py-6 text-xs text-slate-400">ไม่พบเพลงที่ตรงกับ "${escapeHtml(query)}"</div>`;
+        return;
+      }
+
+      const header = `<div class="flex items-center justify-between text-[11px] text-slate-400 px-1">
+        <span>พบ <b class="text-white">${ytSearchResults.length}</b> รายการสำหรับ "${escapeHtml(query)}"</span>
+        <span>${escapeHtml(sourceLabel)}</span>
+      </div>`;
+
+      const cards = ytSearchResults.map((item, idx) => `
+        <div class="bg-slate-900/90 hover:bg-slate-800/90 border border-slate-700/80 hover:border-red-500/50 rounded-xl p-2 flex items-center gap-2.5 transition">
+          <img src="${escapeHtml(item.thumbnail)}" alt="thumbnail" class="w-24 h-14 rounded-lg object-cover bg-slate-950 shrink-0">
+          <div class="min-w-0 flex-1">
+            <p class="text-xs font-bold text-white line-clamp-2 leading-snug">${escapeHtml(item.title)}</p>
+            <p class="text-[10px] text-slate-400 truncate mt-0.5">
+              ${escapeHtml(item.author)}${item.duration ? ` • ${escapeHtml(item.duration)}` : ''}
+            </p>
+          </div>
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-1 shrink-0">
+            <button onclick="selectYoutubeResult(${idx}, false)" class="px-2.5 py-1.5 rounded-lg bg-sky-600/30 hover:bg-sky-600 text-sky-200 hover:text-white text-[11px] font-bold transition" title="เพิ่มเข้าคิว">
+              + คิว
+            </button>
+            <button onclick="selectYoutubeResult(${idx}, true)" class="px-2.5 py-1.5 rounded-lg bg-red-600 hover:bg-red-500 text-white text-[11px] font-bold flex items-center justify-center gap-1 transition" title="เล่นทันที">
+              <i class="fa-solid fa-play"></i> เล่น
+            </button>
+          </div>
+        </div>
+      `).join('');
+
+      resultsEl.innerHTML = header + cards;
+    }
+
+    function addOrPlayYoutubeSong(item, playNow) {
+      let existing = songs.find(s => s.mediaType === 'youtube' && s.youtubeId === item.videoId);
+      if (!existing) {
+        existing = {
+          id: 'YT' + Math.floor(100 + Math.random() * 899),
+          title: item.title || 'YouTube คาราโอเกะ',
+          artist: item.author || 'YouTube Karaoke',
+          genre: 'YouTube',
+          bpm: 115,
+          youtubeId: item.videoId,
+          mediaType: 'youtube',
+          lyrics: [
+            { chord: '', text: `กำลังเล่นวิดีโอจาก YouTube: ${item.title || 'YouTube คาราโอเกะ'}` },
+            { chord: '', text: 'เนื้อร้องแสดงบนวิดีโอ YouTube' }
+          ]
+        };
+        songs.unshift(existing);
+        renderSongLibrary();
+      }
+
+      if (playNow) {
+        closeModal('youtube-modal');
+        playSongImmediately(existing.id);
+      } else {
+        addToQueueById(existing.id);
+      }
+    }
+
+    function selectYoutubeResult(idx, playNow) {
+      const item = ytSearchResults[idx];
+      if (!item) return;
+      addOrPlayYoutubeSong(item, playNow);
+    }
+
+    function loadYoutubeKaraoke(playNow = true) {
+      const rawUrl = document.getElementById('yt-url-input').value.trim();
+      const customTitle = document.getElementById('yt-title-input').value.trim() || 'YouTube คาราโอเกะ';
+      const videoId = extractYoutubeId(rawUrl, true);
+      if (!videoId) {
+        showToast('ลิงก์ YouTube หรือ Video ID ไม่ถูกต้อง', 'fa-triangle-exclamation', 'text-red-400');
+        return;
+      }
+
+      addOrPlayYoutubeSong({
+        videoId,
         title: customTitle,
-        artist: 'YouTube Karaoke',
-        genre: 'สตริง',
-        bpm: 115,
-        youtubeId: videoId,
-        mediaType: 'youtube',
-        lyrics: [
-          { chord: '', text: `กำลังเล่นวิดีโอจาก YouTube: ${customTitle}` },
-          { chord: '', text: 'เนื้อร้องแสดงบนวิดีโอ YouTube ด้านหลัง' }
-        ]
-      };
-
-      songs.unshift(ytSong);
-      renderSongLibrary();
-      closeModal('youtube-modal');
-      playSongImmediately(ytSong.id);
+        author: 'YouTube Karaoke'
+      }, playNow);
     }
 
     /* =========================================================================
@@ -1380,6 +1802,7 @@
 
       // Reset media containers
       const mediaContainer = document.getElementById('media-player-container');
+      const lyricsArea = document.getElementById('lyrics-display-area');
       const videoEl = document.getElementById('html5-video-player');
       const ytEl = document.getElementById('youtube-iframe-player');
       videoEl.pause();
@@ -1387,16 +1810,25 @@
       ytEl.src = '';
       ytEl.classList.add('hidden');
       mediaContainer.classList.add('hidden');
+      if (lyricsArea) lyricsArea.classList.remove('hidden');
 
       if (song.mediaType === 'video' || song.mediaType === 'audio') {
         mediaContainer.classList.remove('hidden');
         videoEl.classList.remove('hidden');
         videoEl.src = song.mediaUrl;
+        if (song.mediaType === 'video' && lyricsArea) lyricsArea.classList.add('hidden');
         if (autoPlay) videoEl.play();
       } else if (song.mediaType === 'youtube') {
         mediaContainer.classList.remove('hidden');
         ytEl.classList.remove('hidden');
-        ytEl.src = `https://www.youtube.com/embed/${song.youtubeId}?autoplay=1&enablejsapi=1`;
+        if (lyricsArea) lyricsArea.classList.add('hidden');
+        const originParam = (window.location && window.location.protocol && window.location.protocol.startsWith('http'))
+          ? `&origin=${encodeURIComponent(window.location.origin)}`
+          : '';
+        ytEl.src = `https://www.youtube.com/embed/${encodeURIComponent(song.youtubeId)}?autoplay=${autoPlay ? 1 : 0}&enablejsapi=1&rel=0${originParam}`;
+        document.getElementById('seek-bar').value = 0;
+        document.getElementById('time-current').textContent = 'YouTube';
+        document.getElementById('time-total').textContent = 'LIVE';
       }
 
       document.getElementById('stage-song-title').textContent = `${song.title} (${song.genre})`;
@@ -1423,6 +1855,13 @@
       }
     }
 
+    function sendYoutubeCommand(func) {
+      const ytEl = document.getElementById('youtube-iframe-player');
+      if (ytEl && ytEl.contentWindow) {
+        ytEl.contentWindow.postMessage(JSON.stringify({ event: 'command', func, args: [] }), '*');
+      }
+    }
+
     function startPlayback() {
       initAudioEngine();
       isPlaying = true;
@@ -1431,10 +1870,15 @@
       document.getElementById('play-status-badge').textContent = 'กำลังเล่น';
       document.getElementById('play-status-badge').className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500 text-slate-950 shadow animate-pulse';
 
+      clearInterval(playbackInterval);
+      if (currentSong.mediaType === 'youtube') {
+        sendYoutubeCommand('playVideo');
+        return;
+      }
+
       const videoEl = document.getElementById('html5-video-player');
       if (!videoEl.classList.contains('hidden')) videoEl.play();
 
-      clearInterval(playbackInterval);
       const tickMs = 50; // 20 FPS smooth lyric sweep
       let beatAccumulator = 0;
 
@@ -1480,6 +1924,11 @@
       document.getElementById('play-status-badge').textContent = 'พักชั่วคราว';
       document.getElementById('play-status-badge').className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500 text-slate-950 shadow';
 
+      if (currentSong.mediaType === 'youtube') {
+        sendYoutubeCommand('pauseVideo');
+        return;
+      }
+
       const videoEl = document.getElementById('html5-video-player');
       if (!videoEl.classList.contains('hidden')) videoEl.pause();
     }
@@ -1492,6 +1941,10 @@
       document.getElementById('play-text').textContent = 'เล่นเพลง';
       document.getElementById('play-status-badge').textContent = 'หยุดเล่น';
       document.getElementById('play-status-badge').className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-600 text-white';
+      if (currentSong.mediaType === 'youtube') {
+        sendYoutubeCommand('stopVideo');
+        return;
+      }
       updateLyricsUI();
       document.getElementById('seek-bar').value = 0;
       document.getElementById('time-current').textContent = '00:00';
@@ -1712,7 +2165,7 @@
           const url = URL.createObjectURL(blob);
           const a = document.createElement('a');
           a.href = url;
-          a.download = `SriKaraoke_${currentSong.title}.webm`;
+          a.download = `UbonKaraoke_${currentSong.title}.webm`;
           a.click();
           showToast('บันทึกและดาวน์โหลดไฟล์เสียงร้องเรียบร้อย!', 'fa-download', 'text-emerald-400');
         };
@@ -1895,12 +2348,12 @@
     }
 
     function saveMixerPreset() {
-      localStorage.setItem('srikaraoke_mixer', JSON.stringify({ mixerChannels, drumPieces, eqGains }));
+      localStorage.setItem('ubonkaraoke_mixer', JSON.stringify({ mixerChannels, drumPieces, eqGains }));
       showToast('บันทึกการตั้งค่ามิกเซอร์และ EQ ลงเครื่องแล้ว', 'fa-floppy-disk', 'text-emerald-400');
     }
 
     function loadSavedMixerPreset() {
-      const saved = JSON.parse(localStorage.getItem('srikaraoke_mixer') || 'null');
+      const saved = JSON.parse(localStorage.getItem('ubonkaraoke_mixer') || 'null');
       if (saved) {
         if (saved.mixerChannels) mixerChannels = saved.mixerChannels;
         if (saved.drumPieces) drumPieces = saved.drumPieces;
@@ -1909,7 +2362,7 @@
     }
 
     function resetMixerPreset() {
-      localStorage.removeItem('srikaraoke_mixer');
+      localStorage.removeItem('ubonkaraoke_mixer');
       mixerChannels.forEach((c, i) => { c.volume = i === 0 ? 90 : 85; c.pan = 0; c.mute = false; c.solo = false; });
       drumPieces = { kick: 100, snare: 100, hihat: 90, cymbal: 95 };
       applyEqPreset('flat');
@@ -1969,7 +2422,7 @@
     }
 
     function openSecondScreen() {
-      secondScreenWindow = window.open('', 'SriKaraokeSecondScreen', 'width=1024,height=640');
+      secondScreenWindow = window.open('', 'UbonKaraokeSecondScreen', 'width=1024,height=640');
       if (!secondScreenWindow) {
         showToast('เบราว์เซอร์บล็อกหน้าต่างป๊อปอัป กรุณาอนุญาต Pop-up เพื่อเปิดจอที่ 2', 'fa-tv', 'text-amber-400');
         return;
@@ -1980,7 +2433,7 @@
         <html lang="th">
         <head>
           <meta charset="UTF-8">
-          <title>SriKaraoke Pro - จอที่ 2 (TV / Projector)</title>
+          <title>UbonKaraoke Pro - จอที่ 2 (TV / Projector)</title>
           <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@700;800&display=swap" rel="stylesheet">
           <style>
             body {
@@ -2003,7 +2456,7 @@
         </head>
         <body>
           <div class="header">
-            <div id="tv-title">🎤 SriKaraoke Pro (จอที่ 2)</div>
+            <div id="tv-title">🎤 UbonKaraoke Pro (จอที่ 2)</div>
             <div id="tv-next">เพลงถัดไป: -</div>
           </div>
           <div>
@@ -2014,9 +2467,9 @@
             </div>
             <div class="sub" id="tv-l2">ร้องเต็มเสียง ครบทุกฟังก์ชันคาราโอเกะ</div>
           </div>
-          <div style="font-size: 14px; color: #94a3b8;">SriKaraoke Pro Dual Screen Display</div>
+          <div style="font-size: 14px; color: #94a3b8;">UbonKaraoke Pro Dual Screen Display</div>
           <script>
-            const bc = new BroadcastChannel('srikaraoke_pro_sync');
+            const bc = new BroadcastChannel('ubonkaraoke_pro_sync');
             bc.onmessage = (e) => {
               if (e.data.type === 'SYNC_STAGE') {
                 const d = e.data.payload;
@@ -2090,7 +2543,7 @@
       };
 
       songs.unshift(newSong);
-      localStorage.setItem('srikaraoke_songs', JSON.stringify(songs));
+      localStorage.setItem('ubonkaraoke_songs', JSON.stringify(songs));
       renderSongLibrary();
       closeModal('maker-modal');
       playSongImmediately(newSong.id);
@@ -2102,9 +2555,9 @@
       if (!printWin) return;
       const rows = songs.map(s => `<tr><td style="padding:6px;border:1px solid #ccc;">${s.id}</td><td style="padding:6px;border:1px solid #ccc;"><b>${s.title}</b></td><td style="padding:6px;border:1px solid #ccc;">${s.artist}</td><td style="padding:6px;border:1px solid #ccc;">${s.genre}</td></tr>`).join('');
       printWin.document.write(`
-        <html><head><title>สมุดรายชื่อเพลง - SriKaraoke Pro</title></head>
+        <html><head><title>สมุดรายชื่อเพลง - UbonKaraoke Pro</title></head>
         <body style="font-family:sans-serif;padding:20px;">
-          <h2>🎤 สมุดรายชื่อเพลงคาราโอเกะ (SriKaraoke Pro Songbook)</h2>
+          <h2>🎤 สมุดรายชื่อเพลงคาราโอเกะ (UbonKaraoke Pro Songbook)</h2>
           <table style="width:100%;border-collapse:collapse;">
             <thead><tr style="background:#eee;"><th style="padding:8px;border:1px solid #ccc;">รหัส</th><th style="padding:8px;border:1px solid #ccc;">ชื่อเพลง</th><th style="padding:8px;border:1px solid #ccc;">ศิลปิน</th><th style="padding:8px;border:1px solid #ccc;">แนวเพลง</th></tr></thead>
             <tbody>${rows}</tbody>
