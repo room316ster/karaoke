@@ -398,10 +398,24 @@
                     <i class="fa-solid fa-qrcode"></i> <span>รีโมทมือถือ QR</span>
                 </button>
 
-                <button onclick="openSecondScreen()"
-                    class="px-2.5 py-1.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/30 border border-sky-400/40 text-sky-300 text-xs font-semibold flex items-center gap-1.5 transition active:scale-95">
-                    <i class="fa-solid fa-tv"></i> <span>เปิดจอที่ 2</span>
-                </button>
+                <!-- Display Mode Switcher (1 Screen vs 2 Screens) -->
+                <div class="flex items-center gap-0.5 bg-slate-900/90 border border-sky-500/40 p-0.5 rounded-xl">
+                    <button id="btn-mode-single" onclick="setDisplayMode('single')"
+                        class="px-2 py-1 rounded-lg bg-sky-600 text-white text-xs font-bold flex items-center gap-1 transition"
+                        title="โหมด 1 จอ: แสดงทั้งหมดบนหน้าจอเดียว">
+                        <span>🖥️ 1 จอ</span>
+                    </button>
+                    <button id="btn-mode-dual" onclick="setDisplayMode('dual')"
+                        class="px-2 py-1 rounded-lg text-slate-300 hover:text-white text-xs font-semibold flex items-center gap-1 transition"
+                        title="โหมด 2 จอ: จอที่ 1 คีย์เพลงอย่างเดียว • เล่นวิดีโอ/เสียงที่จอที่ 2 เท่านั้น">
+                        <span>📺 2 จอ (คีย์เพลง)</span>
+                    </button>
+                    <button onclick="openSecondScreen()"
+                        class="px-2 py-1 rounded-lg text-sky-300 hover:bg-sky-600/30 text-xs transition"
+                        title="เปิด / สลับไปหน้าต่างจอที่ 2">
+                        <i class="fa-solid fa-up-right-from-square"></i>
+                    </button>
+                </div>
 
                 <button onclick="openModal('maker-modal')"
                     class="px-2.5 py-1.5 rounded-xl bg-purple-500/15 hover:bg-purple-500/30 border border-purple-400/40 text-purple-300 text-xs font-semibold flex items-center gap-1.5 transition active:scale-95">
@@ -438,8 +452,8 @@
     <!-- Main Workspace Grid -->
     <main class="flex-1 max-w-[1600px] w-full mx-auto p-2.5 sm:p-3 grid grid-cols-1 lg:grid-cols-12 gap-3">
 
-        <!-- LEFT COLUMN: Song Library & File Import (3 cols) -->
-        <section class="lg:col-span-3 glass-panel rounded-2xl p-3 flex flex-col gap-2.5 max-h-[82vh]">
+        <!-- LEFT COLUMN: Song Library & File Import -->
+        <section id="left-col" class="lg:col-span-3 glass-panel rounded-2xl p-3 flex flex-col gap-2.5 max-h-[82vh]">
             <div class="flex items-center justify-between gap-1.5">
                 <h2 class="text-sm font-bold text-pink-400 flex items-center gap-1.5">
                     <i class="fa-solid fa-music"></i> คลังเพลง & นำเข้าไฟล์
@@ -532,8 +546,48 @@
             </div>
         </section>
 
-        <!-- CENTER STAGE: Karaoke Screen, Disco Lighting & Live Controls (6 cols) -->
-        <section class="lg:col-span-6 flex flex-col gap-2.5">
+        <!-- CENTER STAGE: Karaoke Screen, Disco Lighting & Live Controls -->
+        <section id="center-col" class="lg:col-span-6 flex flex-col gap-2.5">
+
+            <!-- Dual-Screen Operator Console Banner (Shown only in 2-Screen Mode) -->
+            <div id="dual-mode-status-bar" class="hidden glass-panel rounded-2xl p-4 border-2 border-sky-500/50 bg-gradient-to-br from-slate-900/95 via-indigo-950/70 to-slate-900/95 flex flex-col gap-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <span class="px-2.5 py-1 rounded-xl bg-sky-500/20 border border-sky-400/40 text-sky-300 text-xs font-bold">
+                            📺 โหมด 2 จอ (จอ 1 คีย์เพลงเท่านั้น)
+                        </span>
+                        <span id="dual-screen-conn-badge" class="px-2.5 py-1 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-300 text-[11px] font-semibold">
+                            🟡 ยังไม่ได้เปิดหน้าต่างจอที่ 2
+                        </span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <button onclick="openSecondScreen()" class="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold flex items-center gap-1.5 shadow transition">
+                            <i class="fa-solid fa-tv"></i> เปิด / โฟกัสจอที่ 2
+                        </button>
+                        <button onclick="setDisplayMode('single')" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs font-semibold">
+                            🖥️ กลับเป็น 1 จอ
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
+                    <div class="min-w-0 flex-1">
+                        <span class="text-[10px] text-pink-400 font-bold uppercase tracking-wide block">กำลังแสดงบนจอที่ 2:</span>
+                        <h3 id="dual-now-title" class="text-base font-extrabold text-amber-300 truncate">-</h3>
+                        <p id="dual-now-meta" class="text-[11px] text-slate-400 truncate">-</p>
+                    </div>
+                    <div class="text-right min-w-0 max-w-[45%] bg-slate-900/90 border border-purple-500/30 rounded-xl px-3 py-1.5">
+                        <span class="text-[10px] text-purple-300 block">เพลงถัดไป:</span>
+                        <span id="dual-next-song" class="text-xs font-bold text-white truncate block">- ว่าง -</span>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2 text-xs text-slate-300">
+                    <span id="dual-time-current" class="font-mono w-10 text-right">00:00</span>
+                    <input id="dual-seek-bar" type="range" min="0" max="100" value="0" oninput="seekSong(this.value)" class="flex-1 cursor-pointer">
+                    <span id="dual-time-total" class="font-mono w-10">00:00</span>
+                </div>
+            </div>
 
             <!-- Main Stage Display Box -->
             <div id="karaoke-stage"
@@ -848,8 +902,8 @@
             </div>
         </section>
 
-        <!-- RIGHT COLUMN: Song Queue & Live Party Effects / Emoji (3 cols) -->
-        <section class="lg:col-span-3 flex flex-col gap-2.5 max-h-[82vh]">
+        <!-- RIGHT COLUMN: Song Queue & Live Party Effects / Emoji -->
+        <section id="right-col" class="lg:col-span-3 flex flex-col gap-2.5 max-h-[82vh]">
 
             <!-- Queue Management Panel -->
             <div class="glass-panel rounded-2xl p-3 flex-1 flex flex-col min-h-[220px] overflow-hidden">
@@ -1637,6 +1691,8 @@
         let isRecording = false;
 
         let queuePlayMode = localStorage.getItem('ubonkaraoke_queue_mode') || 'auto';
+        let displayMode = localStorage.getItem('ubonkaraoke_display_mode') || 'single';
+        let dualMediaDuration = 0;
         let songEndedHandled = false;
         let scoreAutoTimer = null;
 
@@ -1702,6 +1758,7 @@
             if (window.YT && window.YT.Player) ytApiReady = true;
             loadSavedMixerPreset();
             updateQueueModeUI();
+            setDisplayMode(displayMode, false);
             renderSongLibrary();
             renderQueue();
             buildMixerUI();
@@ -1722,9 +1779,7 @@
                     if (!currentSong || (currentSong.mediaType !== 'video' && currentSong.mediaType !== 'audio')) return;
                     if (!Number.isFinite(videoEl.duration) || videoEl.duration <= 0) return;
                     const pct = Math.min(100, (videoEl.currentTime / videoEl.duration) * 100);
-                    document.getElementById('seek-bar').value = pct;
-                    document.getElementById('time-current').textContent = formatTime(videoEl.currentTime);
-                    document.getElementById('time-total').textContent = formatTime(videoEl.duration);
+                    syncTimelineElements(pct, formatTime(videoEl.currentTime), formatTime(videoEl.duration));
                 };
             }
 
@@ -2728,8 +2783,11 @@
         }
 
         function updateNextSongDisplay() {
+            const nextText = queue.length > 0 ? queue[0].title : '- ว่าง -';
             const nextEl = document.getElementById('stage-next-song');
-            nextEl.textContent = queue.length > 0 ? queue[0].title : '- ว่าง -';
+            if (nextEl) nextEl.textContent = nextText;
+            const dualNextEl = document.getElementById('dual-next-song');
+            if (dualNextEl) dualNextEl.textContent = nextText;
             if (typeof currentSong !== 'undefined' && currentSong) {
                 broadcastState();
             }
@@ -2936,6 +2994,7 @@
             if (ytPlayer && typeof ytPlayer.setVolume === 'function') {
                 try { ytPlayer.setVolume(num); } catch (e) {}
             }
+            sendToSecondScreen({ type: 'SYNC_TV_VOL', payload: { volume: num } });
         }
 
         function updateMicVolume(val) {
@@ -3090,6 +3149,128 @@
         /* =========================================================================
            7. PLAYBACK ENGINE, LYRIC SWEEP & LIVE MEDLEY TRANSITION
            ========================================================================= */
+        function syncTimelineElements(pct, curText, totalText) {
+            const seek1 = document.getElementById('seek-bar');
+            const seek2 = document.getElementById('dual-seek-bar');
+            const cur1 = document.getElementById('time-current');
+            const cur2 = document.getElementById('dual-time-current');
+            const tot1 = document.getElementById('time-total');
+            const tot2 = document.getElementById('dual-time-total');
+            if (seek1) seek1.value = pct;
+            if (seek2) seek2.value = pct;
+            if (cur1) cur1.textContent = curText;
+            if (cur2) cur2.textContent = curText;
+            if (tot1) tot1.textContent = totalText;
+            if (tot2) tot2.textContent = totalText;
+        }
+
+        function updateDualScreenConnBadge() {
+            const badge = document.getElementById('dual-screen-conn-badge');
+            if (!badge) return;
+            const isOpen = Boolean(secondScreenWindow && !secondScreenWindow.closed);
+            if (isOpen) {
+                badge.textContent = '🟢 จอที่ 2 กำลังแสดงผล';
+                badge.className = 'px-2.5 py-1 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[11px] font-semibold';
+            } else {
+                badge.textContent = '🟡 ยังไม่ได้เปิดหน้าต่างจอที่ 2';
+                badge.className = 'px-2.5 py-1 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-300 text-[11px] font-semibold';
+            }
+        }
+
+        function onSecondScreenClosed() {
+            setTimeout(updateDualScreenConnBadge, 100);
+        }
+
+        function updateDualProgress(cur, dur) {
+            if (!Number.isFinite(dur) || dur <= 0) return;
+            dualMediaDuration = dur;
+            const pct = Math.min(100, (cur / dur) * 100);
+            syncTimelineElements(pct, formatTime(cur), formatTime(dur));
+        }
+
+        function setDisplayMode(mode, triggeredByUser = true) {
+            displayMode = mode === 'dual' ? 'dual' : 'single';
+            localStorage.setItem('ubonkaraoke_display_mode', displayMode);
+            const isDual = displayMode === 'dual';
+
+            const btnSingle = document.getElementById('btn-mode-single');
+            const btnDual = document.getElementById('btn-mode-dual');
+            if (btnSingle) {
+                btnSingle.className = !isDual
+                    ? 'px-2 py-1 rounded-lg bg-sky-600 text-white text-xs font-bold flex items-center gap-1 transition'
+                    : 'px-2 py-1 rounded-lg text-slate-300 hover:text-white text-xs font-semibold flex items-center gap-1 transition';
+            }
+            if (btnDual) {
+                btnDual.className = isDual
+                    ? 'px-2 py-1 rounded-lg bg-pink-600 text-white text-xs font-bold flex items-center gap-1 transition'
+                    : 'px-2 py-1 rounded-lg text-slate-300 hover:text-white text-xs font-semibold flex items-center gap-1 transition';
+            }
+
+            const leftCol = document.getElementById('left-col');
+            const centerCol = document.getElementById('center-col');
+            const rightCol = document.getElementById('right-col');
+            const stageEl = document.getElementById('karaoke-stage');
+            const dualBar = document.getElementById('dual-mode-status-bar');
+
+            if (leftCol) leftCol.className = `${isDual ? 'lg:col-span-4' : 'lg:col-span-3'} glass-panel rounded-2xl p-3 flex flex-col gap-2.5 max-h-[82vh]`;
+            if (centerCol) centerCol.className = `${isDual ? 'lg:col-span-4' : 'lg:col-span-6'} flex flex-col gap-2.5`;
+            if (rightCol) rightCol.className = `${isDual ? 'lg:col-span-4' : 'lg:col-span-3'} flex flex-col gap-2.5 max-h-[82vh]`;
+            if (stageEl) stageEl.classList.toggle('hidden', isDual);
+            if (dualBar) dualBar.classList.toggle('hidden', !isDual);
+
+            if (isDual) {
+                let resumeSec = 0;
+                const videoEl = document.getElementById('html5-video-player');
+                if (currentSong && currentSong.mediaType === 'youtube' && ytPlayer && typeof ytPlayer.getCurrentTime === 'function') {
+                    try { resumeSec = ytPlayer.getCurrentTime() || 0; } catch (e) {}
+                } else if (currentSong && currentSong.mediaType === 'video' && videoEl) {
+                    resumeSec = videoEl.currentTime || 0;
+                }
+
+                // Stop local Stage video/YouTube so only Screen 2 renders & plays it
+                stopYoutubeProgressTimer();
+                if (videoEl && currentSong && currentSong.mediaType === 'video') {
+                    videoEl.pause();
+                    videoEl.classList.add('hidden');
+                }
+                if (ytPlayer && typeof ytPlayer.stopVideo === 'function') {
+                    try { ytPlayer.stopVideo(); } catch (e) {}
+                }
+                const ytEl = document.getElementById('youtube-iframe-player');
+                if (ytEl) {
+                    ytEl.src = '';
+                    ytEl.classList.add('hidden');
+                }
+                const ytTarget = document.getElementById('youtube-yt-target');
+                if (ytTarget) ytTarget.classList.add('hidden');
+                const mediaContainer = document.getElementById('media-player-container');
+                if (mediaContainer) mediaContainer.classList.add('hidden');
+
+                if (typeof currentSong !== 'undefined' && currentSong) {
+                    const dualTitle = document.getElementById('dual-now-title');
+                    if (dualTitle) dualTitle.textContent = `${currentSong.title} (${currentSong.genre})`;
+                    updateMetaText();
+                    updateNextSongDisplay();
+                }
+
+                if (triggeredByUser) {
+                    openSecondScreen();
+                    showToast('โหมด 2 จอ: จอ 1 คีย์เพลงอย่างเดียว • เล่นที่จอที่ 2 เท่านั้น', 'fa-tv', 'text-pink-300');
+                }
+                sendToSecondScreen({
+                    type: 'SYNC_DISPLAY_MODE',
+                    payload: { displayMode: 'dual', resumeSec, volume: Math.round(musicVolume * 100) }
+                });
+                updateDualScreenConnBadge();
+            } else {
+                sendToSecondScreen({ type: 'SYNC_DISPLAY_MODE', payload: { displayMode: 'single' } });
+                if (triggeredByUser && typeof currentSong !== 'undefined' && currentSong && (currentSong.mediaType === 'youtube' || currentSong.mediaType === 'video')) {
+                    loadSongIntoStage(currentSong, isPlaying);
+                    showToast('กลับมาโหมด 1 จอ: แสดงทั้งหมดบนหน้าจอหลักแล้ว', 'fa-desktop', 'text-sky-300');
+                }
+            }
+        }
+
         function stopYoutubeProgressTimer() {
             if (ytTimeInterval) {
                 clearInterval(ytTimeInterval);
@@ -3105,9 +3286,7 @@
                     const cur = ytPlayer.getCurrentTime() || 0;
                     const dur = ytPlayer.getDuration() || 0;
                     if (dur > 0) {
-                        document.getElementById('seek-bar').value = Math.min(100, (cur / dur) * 100);
-                        document.getElementById('time-current').textContent = formatTime(cur);
-                        document.getElementById('time-total').textContent = formatTime(dur);
+                        syncTimelineElements(Math.min(100, (cur / dur) * 100), formatTime(cur), formatTime(dur));
                         if (dur > 5 && cur >= dur - 0.8 && isPlaying) {
                             triggerSongEndedOnce();
                         }
@@ -3125,8 +3304,10 @@
             handleSongCompleted();
         }
 
-        function notifySecondScreenEnded(endedYoutubeId) {
-            if (currentSong && currentSong.mediaType === 'youtube' && currentSong.youtubeId === endedYoutubeId) {
+        function notifySecondScreenEnded(endedKey) {
+            if (!currentSong) return;
+            if ((currentSong.mediaType === 'youtube' && currentSong.youtubeId === endedKey) ||
+                (currentSong.mediaType === 'video' && currentSong.mediaUrl === endedKey)) {
                 triggerSongEndedOnce();
             }
         }
@@ -3243,6 +3424,25 @@
             mediaContainer.classList.add('hidden');
             if (lyricsArea) lyricsArea.classList.remove('hidden');
 
+            document.getElementById('stage-song-title').textContent = `${song.title} (${song.genre})`;
+            const dualTitleEl = document.getElementById('dual-now-title');
+            if (dualTitleEl) dualTitleEl.textContent = `${song.title} (${song.genre})`;
+            dualMediaDuration = 0;
+
+            if (displayMode === 'dual' && (song.mediaType === 'youtube' || song.mediaType === 'video')) {
+                isPlaying = Boolean(autoPlay);
+                setPlaybackBadges(isPlaying, isPlaying ? 'กำลังเล่น (จอ 2)' : 'พร้อมร้อง');
+                syncTimelineElements(0, '00:00', song.mediaType === 'youtube' ? 'YouTube' : 'Video');
+                updateMetaText();
+                updateLyricsUI();
+                broadcastState();
+                updateDualScreenConnBadge();
+                if (autoPlay && (!secondScreenWindow || secondScreenWindow.closed)) {
+                    showToast('กรุณากด "เปิด / โฟกัสจอที่ 2" เพื่อแสดงภาพและเสียงเพลงนี้', 'fa-tv', 'text-amber-300');
+                }
+                return;
+            }
+
             if (song.mediaType === 'video' || song.mediaType === 'audio') {
                 mediaContainer.classList.remove('hidden');
                 videoEl.classList.remove('hidden');
@@ -3252,9 +3452,7 @@
             } else if (song.mediaType === 'youtube') {
                 mediaContainer.classList.remove('hidden');
                 if (lyricsArea) lyricsArea.classList.add('hidden');
-                document.getElementById('seek-bar').value = 0;
-                document.getElementById('time-current').textContent = '00:00';
-                document.getElementById('time-total').textContent = 'YouTube';
+                syncTimelineElements(0, '00:00', 'YouTube');
 
                 if (ytApiReady || (window.YT && window.YT.Player)) {
                     ytApiReady = true;
@@ -3269,7 +3467,6 @@
                 }
             }
 
-            document.getElementById('stage-song-title').textContent = `${song.title} (${song.genre})`;
             updateMetaText();
             updateLyricsUI();
 
@@ -3294,12 +3491,14 @@
         }
 
         function sendYoutubeCommand(func) {
-            if (ytPlayer && typeof ytPlayer[func] === 'function') {
-                try { ytPlayer[func](); } catch (e) {}
-            } else {
-                const ytEl = document.getElementById('youtube-iframe-player');
-                if (ytEl && ytEl.contentWindow) {
-                    ytEl.contentWindow.postMessage(JSON.stringify({ event: 'command', func, args: [] }), '*');
+            if (displayMode !== 'dual') {
+                if (ytPlayer && typeof ytPlayer[func] === 'function') {
+                    try { ytPlayer[func](); } catch (e) {}
+                } else {
+                    const ytEl = document.getElementById('youtube-iframe-player');
+                    if (ytEl && ytEl.contentWindow) {
+                        ytEl.contentWindow.postMessage(JSON.stringify({ event: 'command', func, args: [] }), '*');
+                    }
                 }
             }
             sendToSecondScreen({ type: 'SYNC_YT_CMD', payload: { func } });
@@ -3308,12 +3507,18 @@
         function startPlayback() {
             initAudioEngine();
             isPlaying = true;
-            setPlaybackBadges(true, 'กำลังเล่น');
+            setPlaybackBadges(true, displayMode === 'dual' ? 'กำลังเล่น (จอ 2)' : 'กำลังเล่น');
 
             clearInterval(playbackInterval);
             if (currentSong.mediaType === 'youtube') {
                 sendYoutubeCommand('playVideo');
-                startYoutubeProgressTimer();
+                if (displayMode !== 'dual') startYoutubeProgressTimer();
+                broadcastState();
+                return;
+            }
+
+            if (displayMode === 'dual' && currentSong.mediaType === 'video') {
+                sendToSecondScreen({ type: 'SYNC_VIDEO_CMD', payload: { cmd: 'play' } });
                 broadcastState();
                 return;
             }
@@ -3375,6 +3580,12 @@
                 return;
             }
 
+            if (displayMode === 'dual' && currentSong.mediaType === 'video') {
+                sendToSecondScreen({ type: 'SYNC_VIDEO_CMD', payload: { cmd: 'pause' } });
+                broadcastState();
+                return;
+            }
+
             const videoEl = document.getElementById('html5-video-player');
             if (!videoEl.classList.contains('hidden')) videoEl.pause();
             if (currentSong.mediaType === 'video') {
@@ -3391,8 +3602,13 @@
             setPlaybackBadges(false, 'หยุดเล่น');
             if (currentSong.mediaType === 'youtube') {
                 sendYoutubeCommand('stopVideo');
-                document.getElementById('seek-bar').value = 0;
-                document.getElementById('time-current').textContent = '00:00';
+                syncTimelineElements(0, '00:00', 'YouTube');
+                broadcastState();
+                return;
+            }
+            if (displayMode === 'dual' && currentSong.mediaType === 'video') {
+                sendToSecondScreen({ type: 'SYNC_VIDEO_CMD', payload: { cmd: 'stop' } });
+                syncTimelineElements(0, '00:00', 'Video');
                 broadcastState();
                 return;
             }
@@ -3404,8 +3620,7 @@
                 sendToSecondScreen({ type: 'SYNC_VIDEO_CMD', payload: { cmd: 'stop' } });
             }
             updateLyricsUI();
-            document.getElementById('seek-bar').value = 0;
-            document.getElementById('time-current').textContent = '00:00';
+            syncTimelineElements(0, '00:00', '00:00');
             broadcastState();
         }
 
@@ -3520,13 +3735,17 @@
         function updateTimelineUI(totalSec) {
             songTotalSec = totalSec;
             const pct = Math.min(100, (songElapsedSec / totalSec) * 100);
-            document.getElementById('seek-bar').value = pct;
-            document.getElementById('time-current').textContent = formatTime(songElapsedSec);
-            document.getElementById('time-total').textContent = formatTime(totalSec);
+            syncTimelineElements(pct, formatTime(songElapsedSec), formatTime(totalSec));
         }
 
         function seekSong(pct) {
             if (currentSong && currentSong.mediaType === 'youtube') {
+                if (displayMode === 'dual') {
+                    if (dualMediaDuration > 0) {
+                        sendToSecondScreen({ type: 'SYNC_YT_SEEK', payload: { seconds: (pct / 100) * dualMediaDuration } });
+                    }
+                    return;
+                }
                 if (ytPlayer && typeof ytPlayer.getDuration === 'function') {
                     const dur = ytPlayer.getDuration() || 0;
                     if (dur > 0) {
@@ -3538,6 +3757,12 @@
                 return;
             }
             if (currentSong && (currentSong.mediaType === 'video' || currentSong.mediaType === 'audio')) {
+                if (displayMode === 'dual' && currentSong.mediaType === 'video') {
+                    if (dualMediaDuration > 0) {
+                        sendToSecondScreen({ type: 'SYNC_VIDEO_SEEK', payload: { seconds: (pct / 100) * dualMediaDuration } });
+                    }
+                    return;
+                }
                 const videoEl = document.getElementById('html5-video-player');
                 if (videoEl && Number.isFinite(videoEl.duration) && videoEl.duration > 0) {
                     const targetSec = (pct / 100) * videoEl.duration;
@@ -3577,7 +3802,10 @@
 
         function updateMetaText() {
             const bpm = Math.round((currentSong.bpm || 115) * (tempoPercent / 100));
-            document.getElementById('stage-song-meta').textContent = `ศิลปิน: ${currentSong.artist} • คีย์: ${pitchShift > 0 ? '+' + pitchShift : pitchShift} • จังหวะ: ${bpm} BPM`;
+            const metaStr = `ศิลปิน: ${currentSong.artist} • คีย์: ${pitchShift > 0 ? '+' + pitchShift : pitchShift} • จังหวะ: ${bpm} BPM`;
+            document.getElementById('stage-song-meta').textContent = metaStr;
+            const dualMetaEl = document.getElementById('dual-now-meta');
+            if (dualMetaEl) dualMetaEl.textContent = metaStr;
         }
 
         function toggleChords() {
@@ -4557,7 +4785,7 @@
               <div id="tv-next">เพลงถัดไป: -</div>
               <button id="tv-mode-btn" class="tv-btn" onclick="toggleOpenerQueueMode()">🔁 Auto</button>
               <button class="tv-btn" onclick="requestOpenerNext()">⏭ เพลงถัดไป</button>
-              <button id="tv-mute-btn" class="tv-btn" onclick="toggleTvMute()">🔇 ปิดเสียงจอ 2</button>
+              <button id="tv-mute-btn" class="tv-btn" onclick="toggleTvMute()">${displayMode === 'dual' ? '🔊 เปิดเสียงจอ 2' : '🔇 ปิดเสียงจอ 2'}</button>
               <button class="tv-btn" onclick="toggleTvFullscreen()">⛶ เต็มจอ</button>
             </div>
           </div>
@@ -4571,7 +4799,7 @@
               <div class="sub" id="tv-l2">ร้องเต็มเสียง ครบทุกฟังก์ชันคาราโอเกะ</div>
             </div>
             <div id="tv-media-wrap">
-              <video id="tv-video" style="display:none; width:100%; height:100%; object-fit:contain;" muted autoplay playsinline></video>
+              <video id="tv-video" style="display:none; width:100%; height:100%; object-fit:contain;" ${displayMode === 'dual' ? '' : 'muted'} autoplay playsinline></video>
               <div id="tv-yt-target" style="display:none; width:100%; height:100%;"></div>
               <iframe id="tv-yt" style="display:none; width:100%; height:100%; border:0;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
             </div>
@@ -4579,12 +4807,23 @@
           <div style="font-size: 13px; color: #94a3b8;">UbonKaraoke Pro Dual Screen Display</div>
           <script>
             const OPENER_ORIGIN = ${JSON.stringify(openerOrigin)};
+            const INITIAL_DISPLAY_MODE = ${JSON.stringify(displayMode)};
+            const INITIAL_VOLUME = ${Math.round(musicVolume * 100)};
             let lastYoutubeId = '';
             let lastVideoUrl = '';
-            let tvMuted = true;
+            let tvMuted = INITIAL_DISPLAY_MODE !== 'dual';
             let tvYtApiReady = Boolean(window.YT && window.YT.Player);
             let tvYtPlayer = null;
             let pendingTvYtId = '';
+            let tvProgressTimer = null;
+
+            window.addEventListener('beforeunload', function() {
+              try {
+                if (window.opener && typeof window.opener.onSecondScreenClosed === 'function') {
+                  window.opener.onSecondScreenClosed();
+                }
+              } catch (e) {}
+            });
 
             window.onYouTubeIframeAPIReady = function() {
               tvYtApiReady = true;
@@ -4594,6 +4833,32 @@
                 loadTvYoutube(vid);
               }
             };
+
+            function stopTvProgressTimer() {
+              if (tvProgressTimer) {
+                clearInterval(tvProgressTimer);
+                tvProgressTimer = null;
+              }
+            }
+
+            function startTvProgressTimer() {
+              stopTvProgressTimer();
+              tvProgressTimer = setInterval(function() {
+                if (!tvYtPlayer || typeof tvYtPlayer.getCurrentTime !== 'function') return;
+                try {
+                  const cur = tvYtPlayer.getCurrentTime() || 0;
+                  const dur = tvYtPlayer.getDuration() || 0;
+                  if (dur > 0) {
+                    if (window.opener && typeof window.opener.updateDualProgress === 'function') {
+                      window.opener.updateDualProgress(cur, dur);
+                    }
+                    if (dur > 5 && cur >= dur - 0.8 && lastYoutubeId && window.opener && typeof window.opener.notifySecondScreenEnded === 'function') {
+                      window.opener.notifySecondScreenEnded(lastYoutubeId);
+                    }
+                  }
+                } catch (e) {}
+              }, 1000);
+            }
 
             function requestOpenerNext() {
               try {
@@ -4636,6 +4901,7 @@
                 if (tvYtPlayer && typeof tvYtPlayer.loadVideoById === 'function') {
                   tvYtPlayer.loadVideoById(videoId);
                   try {
+                    tvYtPlayer.setVolume(INITIAL_VOLUME);
                     if (tvMuted) tvYtPlayer.mute(); else tvYtPlayer.unMute();
                     tvYtPlayer.playVideo();
                   } catch (e) {}
@@ -4651,11 +4917,17 @@
                   events: {
                     onReady: function(ev) {
                       try {
+                        ev.target.setVolume(INITIAL_VOLUME);
                         if (tvMuted) ev.target.mute(); else ev.target.unMute();
                         ev.target.playVideo();
                       } catch (e) {}
                     },
                     onStateChange: function(ev) {
+                      if (ev.data === 1) {
+                        startTvProgressTimer();
+                      } else {
+                        stopTvProgressTimer();
+                      }
                       if (ev.data === 0 && lastYoutubeId) {
                         try {
                           if (window.opener && typeof window.opener.notifySecondScreenEnded === 'function') {
@@ -4675,13 +4947,33 @@
               }
             }
 
-            function toggleTvMute() {
-              tvMuted = !tvMuted;
+            (function bindTvVideoEvents() {
+              const vid = document.getElementById('tv-video');
+              if (!vid) return;
+              vid.volume = INITIAL_VOLUME / 100;
+              vid.onended = function() {
+                if (lastVideoUrl && window.opener && typeof window.opener.notifySecondScreenEnded === 'function') {
+                  try { window.opener.notifySecondScreenEnded(lastVideoUrl); } catch (e) {}
+                }
+              };
+              vid.ontimeupdate = function() {
+                if (Number.isFinite(vid.duration) && vid.duration > 0 && window.opener && typeof window.opener.updateDualProgress === 'function') {
+                  try { window.opener.updateDualProgress(vid.currentTime, vid.duration); } catch (e) {}
+                }
+              };
+            })();
+
+            function applyTvMuteUI() {
               const btn = document.getElementById('tv-mute-btn');
-              btn.textContent = tvMuted ? '🔇 ปิดเสียงจอ 2' : '🔊 เปิดเสียงจอ 2';
+              if (btn) btn.textContent = tvMuted ? '🔇 ปิดเสียงจอ 2' : '🔊 เปิดเสียงจอ 2';
               const vid = document.getElementById('tv-video');
               if (vid) vid.muted = tvMuted;
               sendTvYoutubeCmd(tvMuted ? 'mute' : 'unMute', []);
+            }
+
+            function toggleTvMute() {
+              tvMuted = !tvMuted;
+              applyTvMuteUI();
             }
 
             function toggleTvFullscreen() {
@@ -4705,7 +4997,30 @@
 
             function handleSyncMessage(msg) {
               if (!msg || !msg.type) return;
-              if (msg.type === 'SYNC_STAGE') {
+              if (msg.type === 'SYNC_DISPLAY_MODE') {
+                const p = msg.payload || {};
+                tvMuted = p.displayMode !== 'dual';
+                applyTvMuteUI();
+                if (typeof p.volume === 'number') {
+                  sendTvYoutubeCmd('setVolume', [p.volume]);
+                  const vid = document.getElementById('tv-video');
+                  if (vid) vid.volume = Math.max(0, Math.min(1, p.volume / 100));
+                }
+                if (p.displayMode === 'dual' && typeof p.resumeSec === 'number' && p.resumeSec > 1) {
+                  setTimeout(function() {
+                    sendTvYoutubeCmd('seekTo', [p.resumeSec, true]);
+                    const vid = document.getElementById('tv-video');
+                    if (vid && vid.src) vid.currentTime = p.resumeSec;
+                  }, 600);
+                }
+                return;
+              } else if (msg.type === 'SYNC_TV_VOL') {
+                const vol = (msg.payload && typeof msg.payload.volume === 'number') ? msg.payload.volume : 80;
+                sendTvYoutubeCmd('setVolume', [vol]);
+                const vid = document.getElementById('tv-video');
+                if (vid) vid.volume = Math.max(0, Math.min(1, vol / 100));
+                return;
+              } else if (msg.type === 'SYNC_STAGE') {
                 const d = msg.payload || {};
                 document.getElementById('tv-title').textContent = '🎤 ' + (d.title || '');
                 document.getElementById('tv-next').textContent = 'ถัดไป: ' + (d.nextSong || '-');
@@ -4808,6 +5123,7 @@
       `);
             secondScreenWindow.document.close();
             secondScreenWindow.focus();
+            updateDualScreenConnBadge();
             broadcastState();
             setTimeout(broadcastState, 250);
             showToast('เปิดหน้าต่างจอที่ 2 (TV/Projector) เรียบร้อยแล้ว', 'fa-tv', 'text-sky-400');
@@ -4830,6 +5146,8 @@
                     youtubeId: currentSong.youtubeId || '',
                     mediaUrl: currentSong.mediaUrl || '',
                     queuePlayMode,
+                    displayMode,
+                    musicVolumePct: Math.round(musicVolume * 100),
                     isPlaying
                 }
             });
