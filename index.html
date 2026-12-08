@@ -767,6 +767,24 @@
                             <button onclick="changeTempo(5)"
                                 class="w-6 h-6 rounded-lg bg-slate-800 hover:bg-sky-600 text-white font-bold text-xs">+</button>
                         </div>
+
+                        <!-- Vocal Cut Quick Controls -->
+                        <div class="flex items-center gap-1 bg-slate-900/90 border border-amber-500/30 px-1.5 py-1 rounded-xl">
+                            <button id="btn-vocal-cut-main" onclick="toggleVocalRemover()"
+                                class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-amber-500/30 border border-slate-600 text-slate-200 text-[11px] font-bold flex items-center gap-1 transition active:scale-95"
+                                title="กดเพื่อตัดเสียงร้อง (V) — ไฟล์ MP3/MP4 ตัดเสียงสดทันที / YouTube ค้นหาเวอร์ชันไม่มีเสียงร้องให้อัตโนมัติ">
+                                <i class="fa-solid fa-microphone-slash text-amber-400"></i>
+                                <span>ตัดเสียงร้อง</span>
+                            </button>
+                            <select id="vocal-mode-select" onchange="setVocalMode(this.value)"
+                                class="bg-slate-800 text-[11px] text-amber-300 font-semibold rounded-lg px-1.5 py-1 border border-slate-600 focus:outline-none cursor-pointer"
+                                title="เลือกโหมดการตัดเสียงร้อง / แยกช่องเสียง L-R">
+                                <option value="off">🔊 ปกติ (สเตอริโอ)</option>
+                                <option value="center">🎤 ตัดเสียงกลาง (L - R)</option>
+                                <option value="left">◀ เฉพาะซ้าย (L คาราโอเกะ)</option>
+                                <option value="right">▶ เฉพาะขวา (R คาราโอเกะ)</option>
+                            </select>
+                        </div>
                     </div>
                 </div>
 
@@ -1574,6 +1592,8 @@
         let ytTimeInterval = null;
         let pendingYtLoad = null;
         let vocalRemoverEnabled = false;
+        let vocalMode = 'off';
+        let lastActiveVocalMode = 'center';
         let mediaAudioNodes = null;
         let musicVolume = 0.8;
         let micVolume = 1.1;
@@ -2755,6 +2775,8 @@
                 const source = audioCtx.createMediaElementSource(videoEl);
                 const normalGain = audioCtx.createGain();
                 const vocalCancelGain = audioCtx.createGain();
+                const leftOnlyGain = audioCtx.createGain();
+                const rightOnlyGain = audioCtx.createGain();
                 const splitter = audioCtx.createChannelSplitter(2);
                 const leftGain = audioCtx.createGain();
                 const rightInvertGain = audioCtx.createGain();
@@ -2768,11 +2790,11 @@
                 bassLowpass.frequency.value = 180;
                 bassKeepGain.gain.value = 0.55;
 
-                // Normal stereo path
+                // 1. Normal stereo path
                 source.connect(normalGain);
                 normalGain.connect(masterGain);
 
-                // Center-channel Vocal Cancellation path (L - R + low-end bass)
+                // 2. Center-channel Vocal Cancellation path (L - R + low-end bass)
                 source.connect(splitter);
                 splitter.connect(leftGain, 0);
                 splitter.connect(rightInvertGain, 1);
@@ -2783,35 +2805,126 @@
                 source.connect(bassLowpass);
                 bassLowpass.connect(bassKeepGain);
                 bassKeepGain.connect(vocalCancelGain);
-
                 vocalCancelGain.connect(masterGain);
 
-                mediaAudioNodes = { source, normalGain, vocalCancelGain };
+                // 3. Left-only mono path (ideal for Thai VCD/MP4 karaoke with music on L)
+                splitter.connect(leftOnlyGain, 0);
+                leftOnlyGain.connect(masterGain);
+
+                // 4. Right-only mono path (ideal for VCD/MP4 karaoke with music on R)
+                splitter.connect(rightOnlyGain, 1);
+                rightOnlyGain.connect(masterGain);
+
+                mediaAudioNodes = { source, normalGain, vocalCancelGain, leftOnlyGain, rightOnlyGain };
                 applyVocalRemoverState();
             } catch (e) {}
         }
 
         function applyVocalRemoverState() {
-            if (!mediaAudioNodes) return;
-            mediaAudioNodes.normalGain.gain.value = vocalRemoverEnabled ? 0 : 1;
-            mediaAudioNodes.vocalCancelGain.gain.value = vocalRemoverEnabled ? 1.15 : 0;
+            if (mediaAudioNodes) {
+                mediaAudioNodes.normalGain.gain.value = (vocalMode === 'off') ? 1 : 0;
+                mediaAudioNodes.vocalCancelGain.gain.value = (vocalMode === 'center') ? 1.15 : 0;
+                mediaAudioNodes.leftOnlyGain.gain.value = (vocalMode === 'left') ? 1.05 : 0;
+                mediaAudioNodes.rightOnlyGain.gain.value = (vocalMode === 'right') ? 1.05 : 0;
+            }
+            // For built-in MIDI/Synth songs, mute/unmute the guide melody channel
+            if (currentSong && currentSong.mediaType !== 'video' && currentSong.mediaType !== 'audio' && currentSong.mediaType !== 'youtube') {
+                playGuideMelody = (vocalMode === 'off');
+                const melodyBtn = document.getElementById('btn-toggle-melody');
+                if (melodyBtn) {
+                    melodyBtn.innerHTML = `<i class="fa-solid fa-music"></i> เมโลดี้นำ: ${playGuideMelody ? 'เปิด' : 'ปิด'}`;
+                }
+            }
         }
 
-        function toggleVocalRemover() {
-            vocalRemoverEnabled = !vocalRemoverEnabled;
-            const btn = document.getElementById('btn-vocal-remover');
-            if (btn) {
-                btn.innerHTML = `<i class="fa-solid fa-microphone-slash"></i> ตัดเสียงร้อง: ${vocalRemoverEnabled ? 'เปิด' : 'ปิด'}`;
-                btn.className = vocalRemoverEnabled
+        function updateVocalRemoverUI() {
+            const btnStage = document.getElementById('btn-vocal-remover');
+            const btnMain = document.getElementById('btn-vocal-cut-main');
+            const selectEl = document.getElementById('vocal-mode-select');
+            const active = vocalMode !== 'off';
+            const modeLabels = {
+                off: 'ปิด',
+                center: 'ตัดเสียงกลาง',
+                left: 'ซ้าย L',
+                right: 'ขวา R'
+            };
+
+            if (selectEl) selectEl.value = vocalMode;
+
+            if (btnStage) {
+                btnStage.innerHTML = `<i class="fa-solid fa-microphone-slash"></i> ตัดเสียงร้อง: ${active ? modeLabels[vocalMode] : 'ปิด'}`;
+                btnStage.className = active
                     ? 'px-2 py-0.5 rounded-md bg-amber-500/30 border border-amber-400 text-amber-200 font-semibold'
                     : 'px-2 py-0.5 rounded-md bg-slate-800/90 border border-slate-600 text-slate-300 hover:border-amber-400 font-semibold';
             }
-            applyVocalRemoverState();
-            if (vocalRemoverEnabled && currentSong && currentSong.mediaType === 'youtube') {
-                showToast('เปิดโหมดตัดเสียงร้องแล้ว (ใช้ได้กับไฟล์ MP3/MP4 ในเครื่อง สำหรับ YouTube แนะนำเลือกคลิปคาราโอเกะ)', 'fa-circle-info', 'text-amber-300');
-            } else {
-                showToast(`ตัดเสียงร้อง: ${vocalRemoverEnabled ? 'เปิด (ตัดเสียงกลาง L-R)' : 'ปิด'}`, 'fa-microphone-slash', vocalRemoverEnabled ? 'text-amber-300' : 'text-slate-300');
+
+            if (btnMain) {
+                btnMain.innerHTML = `<i class="fa-solid fa-microphone-slash ${active ? 'text-white' : 'text-amber-400'}"></i> <span>${active ? 'ตัดเสียงร้อง: เปิด' : 'ตัดเสียงร้อง'}</span>`;
+                btnMain.className = active
+                    ? 'px-2.5 py-1 rounded-lg bg-gradient-to-r from-amber-500 to-pink-600 border border-amber-300 text-white text-[11px] font-bold flex items-center gap-1 shadow transition active:scale-95'
+                    : 'px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-amber-500/30 border border-slate-600 text-slate-200 text-[11px] font-bold flex items-center gap-1 transition active:scale-95';
             }
+        }
+
+        function findNoVocalYoutubeVersion() {
+            if (!currentSong) return;
+            const cleanTitle = String(currentSong.title || '')
+                .replace(/\[[^\]]*\]/g, ' ')
+                .replace(/\([^)]*(official|mv|video|audio|lyrics|hd|4k|คาราโอเกะ|karaoke)[^)]*\)/gi, ' ')
+                .replace(/\b(official\s*(music\s*)?(video|mv|audio)|lyrics?|4k|hd|karaoke)\b/gi, ' ')
+                .replace(/คาราโอเกะ/g, ' ')
+                .replace(/\s+/g, ' ')
+                .replace(/^[\s\-–|]+|[\s\-–|]+$/g, '')
+                .trim();
+            const searchTerm = cleanTitle ? `${cleanTitle} คาราโอเกะ ไม่มีเสียงร้อง` : 'คาราโอเกะ ไม่มีเสียงร้อง';
+            const searchInput = document.getElementById('song-search-input');
+            if (searchInput) {
+                searchInput.value = searchTerm;
+                handleMainSearchInput();
+                searchInlineYoutube(true);
+            }
+            showToast(
+                'YouTube ป้องกันการตัดเสียงสดในกรอบวิดีโอ — กำลังค้นหาเวอร์ชัน "คาราโอเกะ ไม่มีเสียงร้อง" ในแถบซ้ายให้แล้ว!',
+                'fa-wand-magic-sparkles',
+                'text-amber-300'
+            );
+        }
+
+        function setVocalMode(mode) {
+            initAudioEngine();
+            vocalMode = mode || 'off';
+            vocalRemoverEnabled = vocalMode !== 'off';
+            if (vocalRemoverEnabled) lastActiveVocalMode = vocalMode;
+            applyVocalRemoverState();
+            updateVocalRemoverUI();
+
+            if (vocalRemoverEnabled && currentSong && currentSong.mediaType === 'youtube') {
+                findNoVocalYoutubeVersion();
+                return;
+            }
+
+            const modeDescriptions = {
+                off: 'ปิดโหมดตัดเสียงร้อง (เสียงสเตอริโอปกติ)',
+                center: 'เปิดตัดเสียงร้องกลาง (L - R) พร้อมเก็บเบสแล้ว!',
+                left: 'เปิดโหมดเฉพาะลำโพงซ้าย (L คาราโอเกะ) แล้ว!',
+                right: 'เปิดโหมดเฉพาะลำโพงขวา (R คาราโอเกะ) แล้ว!'
+            };
+            showToast(
+                modeDescriptions[vocalMode] || modeDescriptions.off,
+                'fa-microphone-slash',
+                vocalRemoverEnabled ? 'text-amber-300' : 'text-slate-300'
+            );
+        }
+
+        function toggleVocalRemover() {
+            if (currentSong && currentSong.mediaType === 'youtube' && !vocalRemoverEnabled) {
+                vocalMode = lastActiveVocalMode;
+                vocalRemoverEnabled = true;
+                updateVocalRemoverUI();
+                findNoVocalYoutubeVersion();
+                return;
+            }
+            setVocalMode(vocalRemoverEnabled ? 'off' : lastActiveVocalMode);
         }
 
         function updateMusicVolume(val) {
